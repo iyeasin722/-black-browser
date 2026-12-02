@@ -1,0 +1,265 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Black Browser user profile and cloud sync preference.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in Cloud Sync settings."
+        },
+        "syncEnabled": {
+          "type": "boolean",
+          "description": "Whether automatic cloud bookmark and shortcut sync is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["userId", "displayName", "syncEnabled", "createdAt", "updatedAt"]
+    },
+    "CloudBookmark": {
+      "title": "CloudBookmark",
+      "description": "Synced website bookmark stored under a user's private bookmarks subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Bookmark display title."
+        },
+        "url": {
+          "type": "string",
+          "description": "Normalized HTTP or HTTPS URL."
+        },
+        "host": {
+          "type": "string",
+          "description": "Extracted hostname for display and filtering."
+        },
+        "folderName": {
+          "type": "string",
+          "description": "Optional bookmark folder label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["userId", "title", "url", "host", "createdAt", "updatedAt"]
+    },
+    "CloudShortcut": {
+      "title": "CloudShortcut",
+      "description": "Synced homepage quick shortcut stored under a user's private shortcuts subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Shortcut label."
+        },
+        "url": {
+          "type": "string",
+          "description": "Normalized HTTP or HTTPS URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["userId", "title", "url", "createdAt", "updatedAt"]
+    },
+    "CloudHistoryEntry": {
+      "title": "CloudHistoryEntry",
+      "description": "Synced non-Incognito browsing history visit stored under a user's private history subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Webpage display title."
+        },
+        "url": {
+          "type": "string",
+          "description": "Normalized HTTP or HTTPS URL."
+        },
+        "host": {
+          "type": "string",
+          "description": "Extracted hostname for display and filtering."
+        },
+        "visitedAtMs": {
+          "type": "integer",
+          "description": "Client epoch timestamp in milliseconds when the page was visited."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["userId", "title", "url", "host", "visitedAtMs", "createdAt", "updatedAt"]
+    },
+    "CloudTab": {
+      "title": "CloudTab",
+      "description": "Synced non-Incognito open tab stored under a user's private tabs subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Tab page title."
+        },
+        "url": {
+          "type": "string",
+          "description": "Normalized HTTP or HTTPS URL."
+        },
+        "host": {
+          "type": "string",
+          "description": "Extracted hostname for display."
+        },
+        "desktopMode": {
+          "type": "boolean",
+          "description": "Whether desktop user-agent mode is active for this tab."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Zero-based display order of the open tab."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["userId", "title", "url", "host", "desktopMode", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "CloudBrowserSettings": {
+      "title": "CloudBrowserSettings",
+      "description": "Synced Black Browser preferences and networking toggles stored under a user's private settings subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "searchEngine": { "type": "string" },
+        "themeMode": { "type": "string" },
+        "homepageUrl": { "type": "string" },
+        "startupBehavior": { "type": "string" },
+        "addressBarPosition": { "type": "string" },
+        "showHomeButton": { "type": "boolean" },
+        "showBookmarkButton": { "type": "boolean" },
+        "javaScriptEnabled": { "type": "boolean" },
+        "cookiesEnabled": { "type": "boolean" },
+        "thirdPartyCookiesEnabled": { "type": "boolean" },
+        "safeBrowsingEnabled": { "type": "boolean" },
+        "adBlockerEnabled": { "type": "boolean" },
+        "autofillEnabled": { "type": "boolean" },
+        "doNotTrackEnabled": { "type": "boolean" },
+        "desktopSiteDefault": { "type": "boolean" },
+        "textZoomPercent": { "type": "integer" },
+        "clearIncognitoOnExit": { "type": "boolean" },
+        "defaultDownloadFolder": { "type": "string" },
+        "preferredLanguage": { "type": "string" },
+        "networkMode": { "type": "string" },
+        "fastModeEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "searchEngine",
+        "themeMode",
+        "homepageUrl",
+        "startupBehavior",
+        "addressBarPosition",
+        "showHomeButton",
+        "showBookmarkButton",
+        "javaScriptEnabled",
+        "cookiesEnabled",
+        "thirdPartyCookiesEnabled",
+        "safeBrowsingEnabled",
+        "adBlockerEnabled",
+        "autofillEnabled",
+        "doNotTrackEnabled",
+        "desktopSiteDefault",
+        "textZoomPercent",
+        "clearIncognitoOnExit",
+        "defaultDownloadFolder",
+        "preferredLanguage",
+        "networkMode",
+        "fastModeEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document storing non-PII cloud sync preferences."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/CloudBookmark" },
+      "description": "User-scoped synced website bookmarks."
+    },
+    "/users/{userId}/shortcuts/{shortcutId}": {
+      "schema": { "$ref": "#/entities/CloudShortcut" },
+      "description": "User-scoped synced homepage quick shortcuts."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/CloudHistoryEntry" },
+      "description": "User-scoped synced non-Incognito browsing history log."
+    },
+    "/users/{userId}/tabs/{tabId}": {
+      "schema": { "$ref": "#/entities/CloudTab" },
+      "description": "User-scoped synced normal open browser tabs."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CloudBrowserSettings" },
+      "description": "User-scoped synced Black Browser settings & preferences."
+    }
+  }
+}

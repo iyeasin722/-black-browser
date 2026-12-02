@@ -1,0 +1,6 @@
+{
+  "name": "Black Browser",
+  "description": "Privacy-first Android web browser powered by Yeasin XYZ with a hybrid Chromium WebView engine, multi-tab management, incognito isolation, EasyList ad blocking, and system autofill support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
