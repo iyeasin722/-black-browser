@@ -1,10 +1,9 @@
 package com.example.blackbrowser.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -28,10 +30,11 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.NetworkCheck
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.outlined.CenterFocusStrong
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,15 +51,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.blackbrowser.data.local.entity.HistoryEntity
 import com.example.blackbrowser.data.local.entity.QuickShortcutEntity
@@ -66,6 +69,10 @@ import com.example.blackbrowser.data.preferences.SearchEngine
 import com.example.blackbrowser.network.AutoBdixStatus
 import com.example.blackbrowser.network.BlackNetworkUiState
 import com.example.blackbrowser.security.adblock.AdBlockStats
+import com.example.ui.theme.GoogleBlue
+import com.example.ui.theme.GoogleGreen
+import com.example.ui.theme.GoogleRed
+import com.example.ui.theme.GoogleYellow
 import com.example.ui.theme.IncognitoAccent
 import com.example.ui.theme.SecureGreen
 
@@ -80,6 +87,7 @@ fun HomeDashboard(
     shortcuts: List<QuickShortcutEntity>,
     recentHistory: List<HistoryEntity>,
     recentlyClosedTabs: List<RecentlyClosedTabEntity>,
+    tabCount: Int,
     onFocusSearchBar: () -> Unit,
     onVoiceSearch: () -> Unit,
     onGoogleShortcutClick: () -> Unit,
@@ -89,6 +97,8 @@ fun HomeDashboard(
     onRemoveShortcut: (Long) -> Unit,
     onToggleIncognito: () -> Unit,
     onToggleFastMode: (Boolean) -> Unit,
+    onOpenTabs: () -> Unit,
+    onOpenMenu: () -> Unit,
     onOpenCloudSync: () -> Unit,
     onOpenNetworkDashboard: () -> Unit,
     onOpenBookmarks: () -> Unit,
@@ -98,240 +108,158 @@ fun HomeDashboard(
     modifier: Modifier = Modifier,
 ) {
     var showAddShortcutDialog by remember { mutableStateOf(false) }
-    val accent by animateColorAsState(
-        targetValue = if (isIncognito) IncognitoAccent else MaterialTheme.colorScheme.primary,
-        label = "home_accent",
-    )
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surfaceContainerLowest,
-                    ),
-                ),
-            ),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Obsidian Glass Brand Hero Command Card
+            // Chrome Top New-Tab Toolbar: Home (left) | Profile + [Tabs] + Menu (right)
             item {
-                Card(
-                    shape = RoundedCornerShape(26.dp),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                accent.copy(alpha = 0.6f),
-                                MaterialTheme.colorScheme.outlineVariant,
-                            ),
-                        ),
-                    ),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
+                    IconButton(
+                        onClick = onGoogleShortcutClick,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(172.dp),
+                            .size(44.dp)
+                            .testTag("home_top_home_button"),
                     ) {
-                        Image(
-                            painter = painterResource(
-                                id = if (isIncognito) R.drawable.img_hero_incognito else R.drawable.img_hero_obsidian_v2,
-                            ),
-                            contentDescription = "Black Browser obsidian backdrop",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
+                        Icon(
+                            imageVector = Icons.Outlined.Home,
+                            contentDescription = stringResource(R.string.cd_home),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(24.dp),
                         )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        IconButton(
+                            onClick = onOpenCloudSync,
+                            modifier = Modifier
+                                .size(42.dp)
+                                .testTag("home_cloud_sync_avatar"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = stringResource(R.string.cd_cloud_sync),
+                                tint = if (isIncognito) IncognitoAccent else MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(30.dp),
+                            )
+                        }
+
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color(0x6605070B),
-                                            Color(0xD905070B),
-                                            Color(0xF505070B),
-                                        ),
-                                    ),
-                                ),
-                        )
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(18.dp),
-                            verticalArrangement = Arrangement.SpaceBetween,
+                                .size(42.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(onClick = onOpenTabs)
+                                .testTag("tab_switcher_button"),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            Box(
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .border(
+                                        width = 1.8.dp,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        shape = RoundedCornerShape(6.dp),
+                                    ),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                Surface(
-                                    color = Color(0xBB0D131D),
-                                    shape = RoundedCornerShape(50),
-                                    border = BorderStroke(0.75.dp, accent.copy(alpha = 0.45f)),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(7.dp)
-                                                .clip(CircleShape)
-                                                .background(if (isIncognito) IncognitoAccent else SecureGreen),
-                                        )
-                                        Text(
-                                            text = when {
-                                                isIncognito -> "Incognito Noir"
-                                                adBlockerEnabled -> "Shields • ${adBlockStats.totalRuleCount} Rules"
-                                                safeBrowsingEnabled -> "Safe Browsing On"
-                                                else -> "Standard Privacy"
-                                            },
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
-                                        )
-                                    }
-                                }
-
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Surface(
-                                        onClick = onToggleIncognito,
-                                        color = if (isIncognito) IncognitoAccent else Color(0xCC131C28),
-                                        shape = RoundedCornerShape(50),
-                                        border = if (!isIncognito) BorderStroke(0.75.dp, Color(0x55FFFFFF)) else null,
-                                        modifier = Modifier.testTag("home_incognito_toggle"),
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.PrivacyTip,
-                                                contentDescription = stringResource(R.string.incognito_mode),
-                                                tint = if (isIncognito) Color(0xFF06040D) else Color.White,
-                                                modifier = Modifier.size(15.dp),
-                                            )
-                                            Text(
-                                                text = if (isIncognito) "Exit Private" else "Incognito",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = if (isIncognito) Color(0xFF06040D) else Color.White,
-                                            )
-                                        }
-                                    }
-
-                                    Surface(
-                                        onClick = onOpenCloudSync,
-                                        color = Color(0xCC131C28),
-                                        shape = CircleShape,
-                                        border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .testTag("home_cloud_sync_avatar"),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.Default.AccountCircle,
-                                                contentDescription = stringResource(R.string.cd_cloud_sync),
-                                                tint = accent,
-                                                modifier = Modifier.size(22.dp),
-                                            )
-                                        }
-                                    }
-                                }
+                                Text(
+                                    text = if (tabCount > 99) "99+" else tabCount.toString(),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                )
                             }
+                        }
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.img_launcher_emblem),
-                                        contentDescription = "Black Browser logo",
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .border(1.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(14.dp)),
-                                    )
-                                    Column {
-                                        Text(
-                                            text = "BLACK BROWSER",
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            color = Color.White,
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.brand_tagline),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = accent,
-                                        )
-                                    }
-                                }
-
-                                Surface(
-                                    color = Color(0xAA0C1119),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(0.75.dp, Color(0x33FFFFFF)),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isIncognito) Icons.Outlined.PrivacyTip else Icons.Default.Shield,
-                                            contentDescription = null,
-                                            tint = if (isIncognito) IncognitoAccent else SecureGreen,
-                                            modifier = Modifier.size(13.dp),
-                                        )
-                                        Text(
-                                            text = if (isIncognito) "Zero Trace" else "${adBlockStats.sessionBlockedCount} blocked",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
-                                        )
-                                    }
-                                }
-                            }
+                        IconButton(
+                            onClick = onOpenMenu,
+                            modifier = Modifier
+                                .size(42.dp)
+                                .testTag("browser_menu_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.cd_menu),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
                         }
                     }
                 }
             }
 
-            // Spotlight Floating Search Capsule
+            // Centered Chrome Brand Wordmark
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp, bottom = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (isIncognito) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.PrivacyTip,
+                                    contentDescription = stringResource(R.string.incognito_mode),
+                                    tint = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier.size(34.dp),
+                                )
+                            }
+                            Text(
+                                text = "You've gone Incognito",
+                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                    } else if (searchEngine == SearchEngine.GOOGLE) {
+                        GoogleWordmark()
+                    } else {
+                        Text(
+                            text = searchEngine.label,
+                            fontSize = 38.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            letterSpacing = (-1).sp,
+                        )
+                    }
+                }
+            }
+
+            // Large Pill Search Bar ("Search Google or type URL")
             item {
                 Surface(
                     onClick = onFocusSearchBar,
-                    shape = RoundedCornerShape(30.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                        width = 1.15.dp,
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(
-                                accent.copy(alpha = 0.7f),
-                                MaterialTheme.colorScheme.outline,
-                            ),
-                        ),
-                    ),
-                    tonalElevation = 4.dp,
+                    shape = RoundedCornerShape(32.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(58.dp)
@@ -340,32 +268,30 @@ fun HomeDashboard(
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(start = 10.dp, end = 10.dp),
+                            .padding(start = 16.dp, end = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(accent.copy(alpha = 0.14f)),
-                            contentAlignment = Alignment.Center,
-                        ) {
+                        if (!isIncognito && searchEngine == SearchEngine.GOOGLE) {
+                            GoogleMonogramBadge()
+                        } else {
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = null,
-                                tint = accent,
-                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(22.dp),
                             )
                         }
+
                         Text(
                             text = if (isIncognito) "Search privately or type URL" else "Search ${searchEngine.label} or type URL",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+
                         IconButton(
                             onClick = onVoiceSearch,
                             modifier = Modifier
@@ -375,59 +301,170 @@ fun HomeDashboard(
                             Icon(
                                 imageVector = Icons.Default.Mic,
                                 contentDescription = stringResource(R.string.cd_voice_search),
-                                tint = accent,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(22.dp),
                             )
                         }
-                        Surface(
-                            onClick = onGoogleShortcutClick,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(18.dp),
-                            border = BorderStroke(0.75.dp, accent.copy(alpha = 0.35f)),
-                            modifier = Modifier.testTag("home_google_shortcut"),
+
+                        IconButton(
+                            onClick = { onOpenUrl("https://lens.google.com") },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .testTag("home_visual_search_button"),
                         ) {
-                            Text(
-                                text = "Google",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = accent,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                            Icon(
+                                imageVector = Icons.Outlined.CenterFocusStrong,
+                                contentDescription = "Visual search",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(21.dp),
                             )
                         }
                     }
                 }
             }
 
-            // Speed-Dial 4-Column Tactile Squircle Grid
-            val tileItems = shortcuts.take(7)
-            val gridEntries = tileItems.map<QuickShortcutEntity, ShortcutSlot> { ShortcutSlot.Site(it) } + ShortcutSlot.Add
-            val rows = gridEntries.chunked(4)
-            items(rows) { rowItems ->
+            // Two Equal Action Pills below Search Bar (Fast Mode + Incognito)
+            item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    rowItems.forEach { slot ->
-                        when (slot) {
-                            is ShortcutSlot.Site -> ShortcutTile(
-                                shortcut = slot.entity,
-                                onClick = { onOpenUrl(slot.entity.url) },
-                                onRemove = { onRemoveShortcut(slot.entity.id) },
-                                modifier = Modifier.weight(1f),
+                    val fastActive = networkUiState.fastModeEnabled
+                    Surface(
+                        onClick = { onToggleFastMode(!fastActive) },
+                        shape = RoundedCornerShape(24.dp),
+                        color = if (fastActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
+                            .testTag("home_fast_mode_switch"),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Bolt,
+                                contentDescription = null,
+                                tint = if (fastActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp),
                             )
-                            ShortcutSlot.Add -> AddShortcutTile(
-                                onClick = { showAddShortcutDialog = true },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("home_add_shortcut_btn"),
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = if (fastActive) "Fast Mode On" else "Fast Mode",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                                color = if (fastActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-                    repeat(4 - rowItems.size) {
-                        Spacer(modifier = Modifier.weight(1f))
+
+                    Surface(
+                        onClick = onToggleIncognito,
+                        shape = RoundedCornerShape(24.dp),
+                        color = if (isIncognito) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
+                            .testTag("home_incognito_toggle"),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.PrivacyTip,
+                                contentDescription = stringResource(R.string.incognito_mode),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = if (isIncognito) "Exit Incognito" else "Incognito",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
 
-            // Command Hub Bento Row (Bookmarks, History, Downloads, Settings)
+            // Shortcuts Surface Card (4-Column Circular Shortcuts + Add new)
+            item {
+                val tileItems = shortcuts.take(7)
+                val gridEntries = tileItems.map<QuickShortcutEntity, ShortcutSlot> { ShortcutSlot.Site(it) } + ShortcutSlot.Add
+                val rows = gridEntries.chunked(4)
+
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        rows.forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                rowItems.forEach { slot ->
+                                    when (slot) {
+                                        is ShortcutSlot.Site -> ShortcutTile(
+                                            shortcut = slot.entity,
+                                            onClick = { onOpenUrl(slot.entity.url) },
+                                            onRemove = { onRemoveShortcut(slot.entity.id) },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        ShortcutSlot.Add -> AddShortcutTile(
+                                            onClick = { showAddShortcutDialog = true },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .testTag("home_add_shortcut_btn"),
+                                        )
+                                    }
+                                }
+                                repeat(4 - rowItems.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // "Continue with this tab" Chrome Card
+            if (!isIncognito) {
+                val continueEntry = recentlyClosedTabs.firstOrNull()?.let { it.title to it.url }
+                    ?: recentHistory.firstOrNull()?.let { it.title to it.url }
+
+                if (continueEntry != null) {
+                    item {
+                        ContinueTabCard(
+                            title = continueEntry.first,
+                            url = continueEntry.second,
+                            onOpen = {
+                                if (recentlyClosedTabs.isNotEmpty()) {
+                                    onReopenLastClosed()
+                                } else {
+                                    onOpenUrl(continueEntry.second)
+                                }
+                            },
+                            onSeeMore = onOpenHistory,
+                        )
+                    }
+                }
+            }
+
+            // Compact Quick Tools Row (Bookmarks, History, Downloads, Settings)
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -468,128 +505,22 @@ fun HomeDashboard(
                 }
             }
 
-            if (!isIncognito && recentlyClosedTabs.isNotEmpty()) {
-                item {
-                    RecentlyClosedHomeCard(
-                        closedTab = recentlyClosedTabs.first(),
-                        onReopen = onReopenLastClosed,
-                    )
-                }
-            }
-
-            // BLACK NETWORK / Auto BDIX Fast Mode Strip
-            item {
-                val badgeColor = when (networkUiState.autoBdixStatus) {
-                    AutoBdixStatus.BDIX_REACHABLE_VERIFIED -> SecureGreen
-                    AutoBdixStatus.TESTING -> accent
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                }
-                Surface(
-                    onClick = onOpenNetworkDashboard,
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                        width = 0.9.dp,
-                        color = if (networkUiState.fastModeEnabled) {
-                            accent.copy(alpha = 0.55f)
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                    ),
-                    modifier = Modifier.testTag("home_black_network_card"),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(13.dp))
-                                    .background(accent.copy(alpha = 0.14f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = if (networkUiState.fastModeEnabled) Icons.Default.Bolt else Icons.Default.NetworkCheck,
-                                    contentDescription = "Black Network",
-                                    tint = accent,
-                                    modifier = Modifier.size(21.dp),
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(badgeColor),
-                                    )
-                                    Text(
-                                        text = "BLACK NETWORK • ${networkUiState.networkSnapshot.connectionType.label}",
-                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                Text(
-                                    text = buildString {
-                                        append(networkUiState.autoBdixStatus.label)
-                                        networkUiState.bestMedianLatencyMs?.let { append(" • ${it}ms") }
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = badgeColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                        Switch(
-                            checked = networkUiState.fastModeEnabled,
-                            onCheckedChange = onToggleFastMode,
-                            modifier = Modifier.testTag("home_fast_mode_switch"),
-                        )
-                    }
-                }
-            }
-
             if (isIncognito) {
                 item {
                     Card(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, IncognitoAccent.copy(alpha = 0.4f)),
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
                         Column(
                             modifier = Modifier.padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.PrivacyTip,
-                                    contentDescription = null,
-                                    tint = IncognitoAccent,
-                                )
-                                Text(
-                                    text = "You've gone Incognito",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
+                            Text(
+                                text = "Private Browsing Mode",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
                             Text(
                                 text = stringResource(R.string.incognito_disclaimer),
                                 style = MaterialTheme.typography.bodySmall,
@@ -600,16 +531,57 @@ fun HomeDashboard(
                 }
             }
 
-            if (!isIncognito && recentHistory.isNotEmpty()) {
-                item {
-                    Text(
-                        text = "Recently Visited",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
+            // Compact Shield & Network Strip
+            item {
+                val badgeColor = when (networkUiState.autoBdixStatus) {
+                    AutoBdixStatus.BDIX_REACHABLE_VERIFIED -> SecureGreen
+                    AutoBdixStatus.TESTING -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                items(recentHistory.take(5), key = { it.id }) { entry ->
+                Surface(
+                    onClick = onOpenNetworkDashboard,
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.testTag("home_black_network_card"),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "${networkUiState.networkSnapshot.connectionType.label} • ${networkUiState.autoBdixStatus.label}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = buildString {
+                                    if (adBlockerEnabled) append("${adBlockStats.sessionBlockedCount} ads blocked")
+                                    else if (safeBrowsingEnabled) append("Safe Browsing On")
+                                    else append("Standard Privacy")
+                                    networkUiState.bestMedianLatencyMs?.let { append(" • ${it}ms") }
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = badgeColor,
+                            )
+                        }
+                        Text(
+                            text = "Network",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+
+            if (!isIncognito && recentHistory.size > 1) {
+                items(recentHistory.drop(1).take(4), key = { it.id }) { entry ->
                     RecentHistoryRowCard(
                         entry = entry,
                         onClick = { onOpenUrl(entry.url) },
@@ -626,6 +598,42 @@ fun HomeDashboard(
                 onAddShortcut(title, url)
                 showAddShortcutDialog = false
             },
+        )
+    }
+}
+
+@Composable
+private fun GoogleWordmark() {
+    val word = buildAnnotatedString {
+        withStyle(SpanStyle(color = GoogleBlue)) { append("G") }
+        withStyle(SpanStyle(color = GoogleRed)) { append("o") }
+        withStyle(SpanStyle(color = GoogleYellow)) { append("o") }
+        withStyle(SpanStyle(color = GoogleBlue)) { append("g") }
+        withStyle(SpanStyle(color = GoogleGreen)) { append("l") }
+        withStyle(SpanStyle(color = GoogleRed)) { append("e") }
+    }
+    Text(
+        text = word,
+        fontSize = 42.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-1.2).sp,
+    )
+}
+
+@Composable
+private fun GoogleMonogramBadge() {
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(Color.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "G",
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            color = GoogleBlue,
         )
     }
 }

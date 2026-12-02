@@ -32,8 +32,8 @@ enum class SearchEngine(val label: String, val homeUrl: String) {
 }
 
 enum class AppThemeMode(val label: String) {
-    DARK("Obsidian Dark"),
-    LIGHT("Daylight"),
+    LIGHT("Chrome Light"),
+    DARK("Chrome Dark"),
     SYSTEM("Follow System"),
 }
 
@@ -50,7 +50,7 @@ enum class StartupBehavior(val label: String) {
 
 data class BrowserPreferences(
     val searchEngine: SearchEngine = SearchEngine.GOOGLE,
-    val themeMode: AppThemeMode = AppThemeMode.DARK,
+    val themeMode: AppThemeMode = AppThemeMode.LIGHT,
     val homepageUrl: String = INTERNAL_HOMEPAGE_URI,
     val startupBehavior: StartupBehavior = StartupBehavior.RESTORE_TABS,
     val addressBarPosition: AddressBarPosition = AddressBarPosition.TOP,
@@ -153,7 +153,7 @@ class BrowserPreferencesRepository(private val context: Context) {
                 searchEngine = prefs[Keys.SEARCH_ENGINE]?.let { runCatching { SearchEngine.valueOf(it) }.getOrNull() }
                     ?: SearchEngine.GOOGLE,
                 themeMode = prefs[Keys.THEME_MODE]?.let { runCatching { AppThemeMode.valueOf(it) }.getOrNull() }
-                    ?: AppThemeMode.DARK,
+                    ?: AppThemeMode.LIGHT,
                 homepageUrl = prefs[Keys.HOMEPAGE_URL] ?: BrowserPreferences.INTERNAL_HOMEPAGE_URI,
                 startupBehavior = prefs[Keys.STARTUP_BEHAVIOR]?.let { runCatching { StartupBehavior.valueOf(it) }.getOrNull() }
                     ?: StartupBehavior.RESTORE_TABS,

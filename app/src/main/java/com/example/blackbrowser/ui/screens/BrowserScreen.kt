@@ -113,6 +113,7 @@ fun BrowserWorkspaceScreen(
     var showMenuSheet by remember { mutableStateOf(false) }
     var showSiteInfoSheet by remember { mutableStateOf(false) }
     var focusAddressBarSignal by remember { mutableIntStateOf(0) }
+    var isHomeSearchActive by remember { mutableStateOf(false) }
     var exitVideoFullscreenCallback by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     var pendingPermissionResultCallback by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
@@ -235,6 +236,11 @@ fun BrowserWorkspaceScreen(
     val currentTab = activeTab
     val currentUrl = currentTab?.url.orEmpty()
     val hasActivePage = currentUrl.isNotBlank() && !currentUrl.startsWith("blackbrowser://")
+    LaunchedEffect(hasActivePage) {
+        if (hasActivePage) {
+            isHomeSearchActive = false
+        }
+    }
     val isBookmarked = remember(bookmarks, currentUrl) {
         currentUrl.isNotBlank() && bookmarks.any { it.url == currentUrl }
     }
@@ -247,6 +253,7 @@ fun BrowserWorkspaceScreen(
             isVideoFullscreen ||
                 isFullscreenBrowsing ||
                 findInPageState.isVisible ||
+                isHomeSearchActive ||
                 (currentTab?.canGoBack == true) ||
                 hasActivePage
             ),
@@ -255,6 +262,7 @@ fun BrowserWorkspaceScreen(
             isVideoFullscreen -> exitVideoFullscreenCallback?.invoke()
             isFullscreenBrowsing -> viewModel.exitFullscreenBrowsing()
             findInPageState.isVisible -> viewModel.closeFindInPage()
+            isHomeSearchActive -> isHomeSearchActive = false
             currentTab?.canGoBack == true -> viewModel.goBack()
             hasActivePage -> viewModel.goHome()
         }
@@ -288,6 +296,11 @@ fun BrowserWorkspaceScreen(
             onOpenTabs = { showTabSwitcher = true },
             onOpenMenu = { showMenuSheet = true },
             onClearSuggestions = viewModel::clearSuggestions,
+            onDismissFocus = {
+                if (!hasActivePage) {
+                    isHomeSearchActive = false
+                }
+            },
         )
     }
 
@@ -299,40 +312,46 @@ fun BrowserWorkspaceScreen(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 if (!isFullscreenBrowsing && !isVideoFullscreen) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                            .windowInsetsPadding(WindowInsets.statusBars),
-                    ) {
-                        if (isWideScreen) {
-                            ChromeTabletTabStrip(
-                                tabs = displayedModeTabs,
-                                activeTabId = currentTab?.id.orEmpty(),
-                                isIncognito = isIncognitoMode,
-                                onSelectTab = { id -> viewModel.switchToTab(id, isIncognitoMode) },
-                                onCloseTab = { id -> viewModel.closeTab(id, isIncognitoMode) },
-                                onNewTab = { viewModel.createNewTab(isIncognitoMode) },
-                                onToggleIncognito = { viewModel.switchMode(!isIncognitoMode) },
-                            )
-                        }
-                        if (preferences.addressBarPosition == AddressBarPosition.TOP) {
-                            addressBarContent()
-                        }
-                        if (findInPageState.isVisible) {
-                            FindInPageBar(
-                                state = findInPageState,
-                                onQueryChanged = viewModel::updateFindQuery,
-                                onPrev = { viewModel.findNextMatch(false) },
-                                onNext = { viewModel.findNextMatch(true) },
-                                onClose = viewModel::closeFindInPage,
-                            )
+                    val showTopAddressBar = preferences.addressBarPosition == AddressBarPosition.TOP &&
+                        (hasActivePage || isHomeSearchActive || isWideScreen)
+                    if (isWideScreen || showTopAddressBar || findInPageState.isVisible) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface)
+                                .windowInsetsPadding(WindowInsets.statusBars),
+                        ) {
+                            if (isWideScreen) {
+                                ChromeTabletTabStrip(
+                                    tabs = displayedModeTabs,
+                                    activeTabId = currentTab?.id.orEmpty(),
+                                    isIncognito = isIncognitoMode,
+                                    onSelectTab = { id -> viewModel.switchToTab(id, isIncognitoMode) },
+                                    onCloseTab = { id -> viewModel.closeTab(id, isIncognitoMode) },
+                                    onNewTab = { viewModel.createNewTab(isIncognitoMode) },
+                                    onToggleIncognito = { viewModel.switchMode(!isIncognitoMode) },
+                                )
+                            }
+                            if (showTopAddressBar) {
+                                addressBarContent()
+                            }
+                            if (findInPageState.isVisible) {
+                                FindInPageBar(
+                                    state = findInPageState,
+                                    onQueryChanged = viewModel::updateFindQuery,
+                                    onPrev = { viewModel.findNextMatch(false) },
+                                    onNext = { viewModel.findNextMatch(true) },
+                                    onClose = viewModel::closeFindInPage,
+                                )
+                            }
                         }
                     }
                 }
             },
             bottomBar = {
-                if (!isFullscreenBrowsing && !isVideoFullscreen) {
+                val showBottomArea = !isFullscreenBrowsing && !isVideoFullscreen &&
+                    (hasActivePage || preferences.addressBarPosition == AddressBarPosition.BOTTOM)
+                if (showBottomArea) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         if (preferences.addressBarPosition == AddressBarPosition.BOTTOM) {
                             addressBarContent()
@@ -373,7 +392,11 @@ fun BrowserWorkspaceScreen(
                         shortcuts = quickShortcuts,
                         recentHistory = recentHistory,
                         recentlyClosedTabs = recentlyClosedTabs,
-                        onFocusSearchBar = { focusAddressBarSignal++ },
+                        tabCount = activeTabsCount,
+                        onFocusSearchBar = {
+                            isHomeSearchActive = true
+                            focusAddressBarSignal++
+                        },
                         onVoiceSearch = launchVoiceSearch,
                         onGoogleShortcutClick = { viewModel.openUrlInCurrentTab("https://www.google.com") },
                         onOpenUrl = viewModel::openUrlInCurrentTab,
@@ -382,6 +405,8 @@ fun BrowserWorkspaceScreen(
                         onRemoveShortcut = viewModel::removeQuickShortcut,
                         onToggleIncognito = { viewModel.switchMode(!isIncognitoMode) },
                         onToggleFastMode = viewModel::toggleFastMode,
+                        onOpenTabs = { showTabSwitcher = true },
+                        onOpenMenu = { showMenuSheet = true },
                         onOpenCloudSync = { viewModel.navigateDestination(BrowserDestination.CLOUD_SYNC) },
                         onOpenNetworkDashboard = { viewModel.navigateDestination(BrowserDestination.NETWORK) },
                         onOpenBookmarks = { viewModel.navigateDestination(BrowserDestination.BOOKMARKS) },

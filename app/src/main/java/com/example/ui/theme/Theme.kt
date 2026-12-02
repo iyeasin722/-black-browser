@@ -15,98 +15,98 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.example.blackbrowser.data.preferences.AppThemeMode
 
-private val BlackBrowserDarkColorScheme = darkColorScheme(
-    primary = CyanPrimary,
-    onPrimary = ObsidianBackground,
-    primaryContainer = CyanContainer,
-    onPrimaryContainer = OnCyanContainer,
-    secondary = CyanSecondary,
-    onSecondary = ObsidianBackground,
-    secondaryContainer = ObsidianSurfaceElevated,
-    onSecondaryContainer = TextPrimary,
-    tertiary = SecureGreen,
-    onTertiary = ObsidianBackground,
-    background = ObsidianBackground,
-    onBackground = TextPrimary,
-    surface = ObsidianSurface,
-    onSurface = TextPrimary,
-    surfaceVariant = ObsidianSurfaceElevated,
-    onSurfaceVariant = TextSecondary,
-    surfaceContainerLowest = ObsidianBackground,
-    surfaceContainerLow = ObsidianSurface,
-    surfaceContainer = ObsidianSurfaceElevated,
-    surfaceContainerHigh = ObsidianSurfaceHighest,
-    outline = ObsidianOutline,
-    outlineVariant = ObsidianOutlineSubtle,
-    error = DangerRed,
-    onError = Color.White,
+private val ChromeDarkColorScheme = darkColorScheme(
+    primary = ChromeDarkPrimary,
+    onPrimary = Color(0xFF062E6F),
+    primaryContainer = ChromeDarkPrimaryContainer,
+    onPrimaryContainer = ChromeDarkOnPrimaryContainer,
+    secondary = ChromeDarkSecondary,
+    onSecondary = Color(0xFF062E6F),
+    secondaryContainer = ChromeDarkSurfaceElevated,
+    onSecondaryContainer = ChromeDarkTextPrimary,
+    tertiary = Color(0xFF6DD58C),
+    onTertiary = Color(0xFF0A3818),
+    background = ChromeDarkBackground,
+    onBackground = ChromeDarkTextPrimary,
+    surface = ChromeDarkSurface,
+    onSurface = ChromeDarkTextPrimary,
+    surfaceVariant = ChromeDarkSurfaceElevated,
+    onSurfaceVariant = ChromeDarkTextSecondary,
+    surfaceContainerLowest = ChromeDarkBackground,
+    surfaceContainerLow = ChromeDarkSurface,
+    surfaceContainer = ChromeDarkSurfaceElevated,
+    surfaceContainerHigh = ChromeDarkSurfaceHighest,
+    outline = ChromeDarkOutline,
+    outlineVariant = ChromeDarkOutlineSubtle,
+    error = Color(0xFFF2B8B5),
+    onError = Color(0xFF601410),
 )
 
-private val BlackBrowserIncognitoColorScheme = darkColorScheme(
+private val ChromeIncognitoColorScheme = darkColorScheme(
     primary = IncognitoAccent,
     onPrimary = IncognitoBackground,
-    primaryContainer = Color(0xFF2B1D54),
-    onPrimaryContainer = Color(0xFFEBDFFF),
+    primaryContainer = Color(0xFF3C4043),
+    onPrimaryContainer = Color(0xFFE8EAED),
     secondary = IncognitoSecondary,
     onSecondary = IncognitoBackground,
     secondaryContainer = IncognitoSurfaceElevated,
-    onSecondaryContainer = TextPrimary,
-    tertiary = CyanPrimary,
+    onSecondaryContainer = Color(0xFFE8EAED),
+    tertiary = Color(0xFF81C995),
     onTertiary = IncognitoBackground,
     background = IncognitoBackground,
-    onBackground = TextPrimary,
+    onBackground = Color(0xFFE8EAED),
     surface = IncognitoSurface,
-    onSurface = TextPrimary,
+    onSurface = Color(0xFFE8EAED),
     surfaceVariant = IncognitoSurfaceElevated,
-    onSurfaceVariant = Color(0xFFC2B7DF),
+    onSurfaceVariant = Color(0xFFBDC1C6),
     surfaceContainerLowest = IncognitoBackground,
     surfaceContainerLow = IncognitoSurface,
     surfaceContainer = IncognitoSurfaceElevated,
-    surfaceContainerHigh = Color(0xFF261D42),
-    outline = Color(0xFF3E3163),
-    outlineVariant = Color(0xFF241C3D),
-    error = DangerRed,
-    onError = Color.White,
+    surfaceContainerHigh = Color(0xFF3C4043),
+    outline = Color(0xFF5F6368),
+    outlineVariant = Color(0xFF3C4043),
+    error = Color(0xFFF28B82),
+    onError = IncognitoBackground,
 )
 
-private val BlackBrowserLightColorScheme = lightColorScheme(
-    primary = LightCyanPrimary,
+private val ChromeLightColorScheme = lightColorScheme(
+    primary = ChromeLightPrimary,
     onPrimary = Color.White,
-    primaryContainer = LightCyanContainer,
-    onPrimaryContainer = Color(0xFF001F28),
-    secondary = LightCyanSecondary,
+    primaryContainer = ChromeLightPrimaryContainer,
+    onPrimaryContainer = ChromeLightOnPrimaryContainer,
+    secondary = ChromeLightSecondary,
     onSecondary = Color.White,
-    secondaryContainer = LightSurfaceElevated,
-    onSecondaryContainer = LightTextPrimary,
-    tertiary = Color(0xFF0B8A5C),
+    secondaryContainer = ChromeLightSurfaceElevated,
+    onSecondaryContainer = ChromeLightTextPrimary,
+    tertiary = SecureGreen,
     onTertiary = Color.White,
-    background = LightBackground,
-    onBackground = LightTextPrimary,
-    surface = LightSurface,
-    onSurface = LightTextPrimary,
-    surfaceVariant = LightSurfaceElevated,
-    onSurfaceVariant = LightTextSecondary,
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = LightSurface,
-    surfaceContainer = LightSurfaceElevated,
-    surfaceContainerHigh = Color(0xFFD9E3EE),
-    outline = LightOutline,
-    outlineVariant = Color(0xFFE2E9F2),
-    error = Color(0xFFD32F2F),
+    background = ChromeLightBackground,
+    onBackground = ChromeLightTextPrimary,
+    surface = ChromeLightSurface,
+    onSurface = ChromeLightTextPrimary,
+    surfaceVariant = ChromeLightSurfaceElevated,
+    onSurfaceVariant = ChromeLightTextSecondary,
+    surfaceContainerLowest = ChromeLightBackground,
+    surfaceContainerLow = ChromeLightSurface,
+    surfaceContainer = ChromeLightSurfaceElevated,
+    surfaceContainerHigh = ChromeLightSurfaceHighest,
+    outline = ChromeLightOutline,
+    outlineVariant = ChromeLightOutlineSubtle,
+    error = DangerRed,
     onError = Color.White,
 )
 
 val BlackBrowserShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(30.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 @Composable
 fun BlackBrowserTheme(
-    themeMode: AppThemeMode = AppThemeMode.DARK,
+    themeMode: AppThemeMode = AppThemeMode.LIGHT,
     isIncognito: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -119,9 +119,9 @@ fun BlackBrowserTheme(
     }
 
     val colorScheme = when {
-        isIncognito -> BlackBrowserIncognitoColorScheme
-        useDark -> BlackBrowserDarkColorScheme
-        else -> BlackBrowserLightColorScheme
+        isIncognito -> ChromeIncognitoColorScheme
+        useDark -> ChromeDarkColorScheme
+        else -> ChromeLightColorScheme
     }
 
     val view = LocalView.current

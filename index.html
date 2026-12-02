@@ -284,6 +284,79 @@
       flex-shrink: 0;
     }
 
+    .qr-panel {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(6, 9, 14, 0.56);
+      border: 1px solid rgba(0, 229, 255, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .qr-canvas-wrap {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    #qr-canvas {
+      display: block;
+      width: 132px;
+      height: 132px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .qr-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .qr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .qr-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .qr-desc {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .qr-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 9px;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -402,6 +475,13 @@
       .features-grid {
         grid-template-columns: 1fr;
       }
+      .qr-panel {
+        flex-direction: column;
+        text-align: center;
+      }
+      .qr-badge {
+        justify-content: center;
+      }
     }
   </style>
 </head>
@@ -462,7 +542,7 @@
         </a>
 
         <div class="secondary-actions">
-          <a id="github-release-link" class="btn-secondary" href="https://github.com/yeasinxyz/black-browser/releases/latest" target="_blank" rel="noopener noreferrer">
+          <a id="github-release-link" class="btn-secondary" href="https://github.com/iyeasin722/-black-browser/releases" target="_blank" rel="noopener noreferrer">
             <span data-i18n="btnGithub">GitHub Releases</span>
           </a>
           <button id="copy-link-btn" class="btn-secondary" type="button">
@@ -474,6 +554,23 @@
       <div class="status-note">
         <span class="dot" aria-hidden="true"></span>
         <span id="sync-status">GitHub রিলিজ থেকে সর্বশেষ APK যাচাই করা হয়েছে।</span>
+      </div>
+
+      <div class="qr-panel" aria-live="polite">
+        <div class="qr-canvas-wrap">
+          <canvas id="qr-canvas" width="132" height="132" role="img" aria-label="APK Download QR Code"></canvas>
+        </div>
+        <div class="qr-info">
+          <div class="qr-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 3H10V10H3V3ZM5 5V8H8V5H5ZM14 3H21V10H14V3ZM16 5V8H19V5H16ZM3 14H10V21H3V14ZM5 16V19H8V16H5ZM14 14H16V16H14V14ZM18 14H21V16H18V14ZM16 16H18V18H16V16ZM14 18H16V21H14V18ZM18 18H21V21H18V18Z" fill="#00E5FF"/>
+            </svg>
+            <span data-i18n="qrBadge">QR DIRECT SCAN</span>
+          </div>
+          <h2 class="qr-title" data-i18n="qrTitle">ফোনে স্ক্যান করে ডাউনলোড করুন</h2>
+          <p class="qr-desc" data-i18n="qrDesc">ফোনের ক্যামেরা বা QR স্ক্যানার দিয়ে কোডটি স্ক্যান করলেই সরাসরি বর্তমান APK ডাউনলোড লিংক খুলবে।</p>
+          <div id="qr-url-display" class="qr-url">./APK_DOWNLOAD/app-debug.apk</div>
+        </div>
       </div>
     </section>
 
@@ -506,6 +603,13 @@
             <p data-i18n="step3Desc">Android যদি "Install unknown apps" পারমিশন চায়, তবে Allow দিয়ে Install চাপুন।</p>
           </div>
         </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h3 data-i18n="step4Title">Play Protect দেখালে "Install anyway" চাপুন</h3>
+            <p data-i18n="step4Desc">Google Play Store-এর বাইরে নতুন APK হওয়ায় "Play Protect hasn't seen an app from this developer before" দেখালে ভয়ের কিছু নেই — বাম পাশের "Install anyway" লেখায় ট্যাপ করলেই ইনস্টল হয়ে যাবে।</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -532,14 +636,14 @@
     </section>
 
     <footer class="footer">
-      <p>Black Browser &bull; Powered by Yeasin XYZ &bull; <a id="repo-footer-link" href="https://github.com/yeasinxyz/black-browser" target="_blank" rel="noopener noreferrer">GitHub Repository</a></p>
+      <p>Black Browser &bull; Powered by Yeasin XYZ &bull; <a id="repo-footer-link" href="https://github.com/iyeasin722/-black-browser" target="_blank" rel="noopener noreferrer">GitHub Repository</a></p>
     </footer>
   </main>
 
   <script>
     (function () {
       // Optional override: set ?repo=username/reponame in URL or update DEFAULT_REPO below
-      const DEFAULT_REPO = 'yeasinxyz/black-browser';
+      const DEFAULT_REPO = 'iyeasin722/-black-browser';
 
       function detectRepoSlug() {
         const params = new URLSearchParams(window.location.search);
@@ -579,6 +683,8 @@
           step2Desc: 'ব্রাউজারের Downloads অথবা ফোনের File Manager থেকে BlackBrowser APK ফাইলে ট্যাপ করুন।',
           step3Title: 'Allow দিয়ে Install করুন',
           step3Desc: 'Android যদি "Install unknown apps" পারমিশন চায়, তবে Allow দিয়ে Install চাপুন।',
+          step4Title: 'Play Protect দেখালে "Install anyway" চাপুন',
+          step4Desc: 'Google Play Store-এর বাইরে নতুন APK হওয়ায় "Play Protect hasn\'t seen an app from this developer before" দেখালে ভয়ের কিছু নেই — বাম পাশের "Install anyway" লেখায় ট্যাপ করলেই ইনস্টল হয়ে যাবে।',
           featuresTitle: 'মূল ফিচারসমূহ',
           feat1: 'EasyList ফিল্টার দিয়ে বিরক্তিকর বিজ্ঞাপন ও ট্র্যাকার ব্লক করে।',
           feat2: 'লোকাল BDIX ও দ্রুত ক্যাশিং দিয়ে হাই-স্পিড ব্রাউজিং।',
@@ -587,6 +693,9 @@
           syncChecking: 'GitHub থেকে সর্বশেষ APK ভার্সন চেক করা হচ্ছে...',
           syncReady: 'সরাসরি APK ডাউনলোডের জন্য প্রস্তুত।',
           syncFallback: 'ডাইরেক্ট APK ফাইল ব্যবহার করা হচ্ছে।',
+          qrBadge: 'QR ডাইরেক্ট স্ক্যান',
+          qrTitle: 'ফোনে স্ক্যান করে ডাউনলোড করুন',
+          qrDesc: 'ফোনের ক্যামেরা বা QR স্ক্যানার দিয়ে কোডটি স্ক্যান করলেই সরাসরি বর্তমান APK ডাউনলোড লিংক খুলবে।',
         },
         en: {
           heroTitle: 'Download Black Browser',
@@ -605,6 +714,8 @@
           step2Desc: 'Tap the completed BlackBrowser APK notification or open it from your Downloads folder.',
           step3Title: 'Allow & Install',
           step3Desc: 'If Android asks to allow "Install unknown apps" for your browser, enable it and tap Install.',
+          step4Title: 'If Play Protect Appears, Tap "Install anyway"',
+          step4Desc: 'For new sideloaded APKs outside Google Play, Play Protect may say "hasn\'t seen an app from this developer before". Simply tap "Install anyway" to complete installation.',
           featuresTitle: 'Key Highlights',
           feat1: 'Blocks third-party ads and trackers locally using EasyList host rules.',
           feat2: 'Smart connection caching and BDIX optimization for high-speed browsing.',
@@ -613,6 +724,9 @@
           syncChecking: 'Checking GitHub for the latest APK release...',
           syncReady: 'Verified direct APK download ready.',
           syncFallback: 'Using direct repository APK download.',
+          qrBadge: 'QR DIRECT SCAN',
+          qrTitle: 'Scan on Phone to Download',
+          qrDesc: 'Point your phone camera at this QR code to open the active APK download URL directly.',
         }
       };
 
@@ -672,6 +786,447 @@
         }
       }
 
+      // Pure client-side ISO/IEC 18004 QR Code Generator (Byte Mode, EC Level L, Versions 1..12)
+      const QRCodeGen = (function () {
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        (function initGf() {
+          let x = 1;
+          for (let i = 0; i < 255; i++) {
+            EXP[i] = x;
+            LOG[x] = i;
+            x <<= 1;
+            if (x & 0x100) x ^= 0x11d;
+          }
+          for (let i = 255; i < 512; i++) {
+            EXP[i] = EXP[i - 255];
+          }
+        })();
+
+        function gfMul(a, b) {
+          return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGeneratorPoly(ecCount) {
+          let g = [1];
+          for (let i = 0; i < ecCount; i++) {
+            const next = new Array(g.length + 1).fill(0);
+            const root = EXP[i];
+            for (let j = 0; j < g.length; j++) {
+              next[j] ^= g[j];
+              next[j + 1] ^= gfMul(g[j], root);
+            }
+            g = next;
+          }
+          return g;
+        }
+
+        function rsEncode(data, ecCount) {
+          const gen = rsGeneratorPoly(ecCount);
+          const res = new Uint8Array(data.length + ecCount);
+          res.set(data, 0);
+          for (let i = 0; i < data.length; i++) {
+            const coef = res[i];
+            if (coef !== 0) {
+              for (let j = 1; j < gen.length; j++) {
+                res[i + j] ^= gfMul(gen[j], coef);
+              }
+            }
+          }
+          return res.slice(data.length);
+        }
+
+        // [version, blocks: [[count, totalCodewords, dataCodewords], ...], alignmentCoords]
+        const VERSION_SPECS = [
+          null,
+          { v: 1,  blocks: [[1, 26, 19]],                    align: [] },
+          { v: 2,  blocks: [[1, 44, 34]],                    align: [6, 18] },
+          { v: 3,  blocks: [[1, 70, 55]],                    align: [6, 22] },
+          { v: 4,  blocks: [[1, 100, 80]],                   align: [6, 26] },
+          { v: 5,  blocks: [[1, 134, 108]],                  align: [6, 30] },
+          { v: 6,  blocks: [[2, 86, 68]],                    align: [6, 34] },
+          { v: 7,  blocks: [[2, 98, 78]],                    align: [6, 22, 38] },
+          { v: 8,  blocks: [[2, 121, 97]],                   align: [6, 24, 42] },
+          { v: 9,  blocks: [[2, 146, 116]],                  align: [6, 26, 46] },
+          { v: 10, blocks: [[2, 86, 68], [2, 87, 69]],       align: [6, 28, 50] },
+          { v: 11, blocks: [[4, 101, 81]],                   align: [6, 30, 54] },
+          { v: 12, blocks: [[2, 116, 92], [2, 117, 93]],     align: [6, 32, 58] }
+        ];
+
+        function toUtf8Bytes(str) {
+          if (typeof TextEncoder !== 'undefined') {
+            return new TextEncoder().encode(str);
+          }
+          const raw = unescape(encodeURIComponent(str));
+          const arr = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+          return arr;
+        }
+
+        function totalDataCodewords(spec) {
+          return spec.blocks.reduce(function (sum, b) { return sum + b[0] * b[2]; }, 0);
+        }
+
+        function chooseVersion(byteLen) {
+          for (let v = 1; v < VERSION_SPECS.length; v++) {
+            const spec = VERSION_SPECS[v];
+            const headerBits = v <= 9 ? 12 : 20; // 4 mode + 8/16 char count
+            const maxBytes = Math.floor((totalDataCodewords(spec) * 8 - headerBits) / 8);
+            if (byteLen <= maxBytes) return spec;
+          }
+          return null;
+        }
+
+        function buildCodewords(bytes, spec) {
+          const dataTotal = totalDataCodewords(spec);
+          const bitCap = dataTotal * 8;
+          const bits = [];
+
+          function pushBits(val, len) {
+            for (let i = len - 1; i >= 0; i--) {
+              bits.push((val >> i) & 1);
+            }
+          }
+
+          pushBits(4, 4); // Byte mode = 0100
+          pushBits(bytes.length, spec.v <= 9 ? 8 : 16);
+          for (let i = 0; i < bytes.length; i++) {
+            pushBits(bytes[i], 8);
+          }
+          const termLen = Math.min(4, bitCap - bits.length);
+          for (let i = 0; i < termLen; i++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataBytes = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let b = 0;
+            for (let k = 0; k < 8; k++) b = (b << 1) | bits[i + k];
+            dataBytes.push(b);
+          }
+
+          let padIdx = 0;
+          while (dataBytes.length < dataTotal) {
+            dataBytes.push(padIdx % 2 === 0 ? 0xec : 0x11);
+            padIdx++;
+          }
+
+          const dataBlocks = [];
+          const ecBlocks = [];
+          let offset = 0;
+          spec.blocks.forEach(function (group) {
+            const count = group[0];
+            const totalLen = group[1];
+            const dataLen = group[2];
+            const ecLen = totalLen - dataLen;
+            for (let i = 0; i < count; i++) {
+              const slice = dataBytes.slice(offset, offset + dataLen);
+              offset += dataLen;
+              dataBlocks.push(slice);
+              ecBlocks.push(rsEncode(slice, ecLen));
+            }
+          });
+
+          const finalBits = [];
+          const maxDataLen = Math.max.apply(null, dataBlocks.map(function (b) { return b.length; }));
+          for (let i = 0; i < maxDataLen; i++) {
+            for (let b = 0; b < dataBlocks.length; b++) {
+              if (i < dataBlocks[b].length) {
+                for (let bit = 7; bit >= 0; bit--) finalBits.push((dataBlocks[b][i] >> bit) & 1);
+              }
+            }
+          }
+
+          const ecLen = ecBlocks[0].length;
+          for (let i = 0; i < ecLen; i++) {
+            for (let b = 0; b < ecBlocks.length; b++) {
+              for (let bit = 7; bit >= 0; bit--) finalBits.push((ecBlocks[b][i] >> bit) & 1);
+            }
+          }
+
+          return finalBits;
+        }
+
+        function createMatrix(size) {
+          const m = new Array(size);
+          for (let r = 0; r < size; r++) m[r] = new Uint8Array(size);
+          return m;
+        }
+
+        function setFinder(modules, isFunc, row, col, size) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = row + dr;
+              const c = col + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const dark = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+                (dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                  (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              modules[r][c] = dark ? 1 : 0;
+              isFunc[r][c] = 1;
+            }
+          }
+        }
+
+        function setAlignment(modules, isFunc, row, col) {
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+              modules[row + dr][col + dc] = dark ? 1 : 0;
+              isFunc[row + dr][col + dc] = 1;
+            }
+          }
+        }
+
+        function drawFormatBits(modules, isFunc, size, mask) {
+          const data = (1 << 3) | mask; // EC Level L = 01
+          let rem = data << 10;
+          for (let i = 14; i >= 10; i--) {
+            if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
+          }
+          const bits = ((data << 10) | rem) ^ 0x5412;
+
+          for (let i = 0; i <= 5; i++) {
+            const b = (bits >> (14 - i)) & 1;
+            modules[8][i] = b;
+            isFunc[8][i] = 1;
+          }
+          modules[8][7] = (bits >> 8) & 1; isFunc[8][7] = 1;
+          modules[8][8] = (bits >> 7) & 1; isFunc[8][8] = 1;
+          modules[7][8] = (bits >> 6) & 1; isFunc[7][8] = 1;
+          for (let i = 0; i <= 5; i++) {
+            const r = 5 - i;
+            modules[r][8] = (bits >> r) & 1;
+            isFunc[r][8] = 1;
+          }
+
+          for (let i = 0; i < 7; i++) {
+            modules[size - 1 - i][8] = (bits >> (14 - i)) & 1;
+            isFunc[size - 1 - i][8] = 1;
+          }
+          for (let i = 0; i < 8; i++) {
+            modules[8][size - 8 + i] = (bits >> (7 - i)) & 1;
+            isFunc[8][size - 8 + i] = 1;
+          }
+        }
+
+        function drawVersionBits(modules, isFunc, size, version) {
+          if (version < 7) return;
+          let rem = version << 12;
+          for (let i = 17; i >= 12; i--) {
+            if ((rem >> i) & 1) rem ^= (0x1f25 << (i - 12));
+          }
+          const bits = (version << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (bits >> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = size - 11 + (i % 3);
+            modules[b][a] = bit;
+            isFunc[b][a] = 1;
+            modules[a][b] = bit;
+            isFunc[a][b] = 1;
+          }
+        }
+
+        function applyMaskCondition(mask, r, c) {
+          switch (mask) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+            case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+            case 7: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+            default: return false;
+          }
+        }
+
+        function penaltyScore(modules, size) {
+          let score = 0;
+          // N1: 5+ adjacent same-color modules in row or column
+          for (let r = 0; r < size; r++) {
+            let runColor = modules[r][0];
+            let runLen = 1;
+            for (let c = 1; c < size; c++) {
+              if (modules[r][c] === runColor) {
+                runLen++;
+              } else {
+                if (runLen >= 5) score += 3 + (runLen - 5);
+                runColor = modules[r][c];
+                runLen = 1;
+              }
+            }
+            if (runLen >= 5) score += 3 + (runLen - 5);
+          }
+          for (let c = 0; c < size; c++) {
+            let runColor = modules[0][c];
+            let runLen = 1;
+            for (let r = 1; r < size; r++) {
+              if (modules[r][c] === runColor) {
+                runLen++;
+              } else {
+                if (runLen >= 5) score += 3 + (runLen - 5);
+                runColor = modules[r][c];
+                runLen = 1;
+              }
+            }
+            if (runLen >= 5) score += 3 + (runLen - 5);
+          }
+          // N2: 2x2 blocks
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = modules[r][c];
+              if (v === modules[r][c + 1] && v === modules[r + 1][c] && v === modules[r + 1][c + 1]) {
+                score += 3;
+              }
+            }
+          }
+          // N3: finder-like 1:1:3:1:1 patterns
+          function checkLine(getVal) {
+            for (let i = 0; i <= size - 11; i++) {
+              const p1 = getVal(i) === 1 && getVal(i + 1) === 0 && getVal(i + 2) === 1 &&
+                getVal(i + 3) === 1 && getVal(i + 4) === 1 && getVal(i + 5) === 0 &&
+                getVal(i + 6) === 1 && getVal(i + 7) === 0 && getVal(i + 8) === 0 &&
+                getVal(i + 9) === 0 && getVal(i + 10) === 0;
+              const p2 = getVal(i) === 0 && getVal(i + 1) === 0 && getVal(i + 2) === 0 &&
+                getVal(i + 3) === 0 && getVal(i + 4) === 1 && getVal(i + 5) === 0 &&
+                getVal(i + 6) === 1 && getVal(i + 7) === 1 && getVal(i + 8) === 1 &&
+                getVal(i + 9) === 0 && getVal(i + 10) === 1;
+              if (p1 || p2) score += 40;
+            }
+          }
+          for (let r = 0; r < size; r++) {
+            checkLine(function (c) { return modules[r][c]; });
+          }
+          for (let c = 0; c < size; c++) {
+            checkLine(function (r) { return modules[r][c]; });
+          }
+          // N4: dark module ratio
+          let darkCount = 0;
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) darkCount += modules[r][c];
+          }
+          const k = Math.floor(Math.abs(darkCount * 20 - size * size * 10) / (size * size));
+          score += k * 10;
+          return score;
+        }
+
+        function encode(text) {
+          const bytes = toUtf8Bytes(text);
+          const spec = chooseVersion(bytes.length);
+          if (!spec) return null;
+
+          const size = 17 + 4 * spec.v;
+          const base = createMatrix(size);
+          const isFunc = createMatrix(size);
+
+          setFinder(base, isFunc, 0, 0, size);
+          setFinder(base, isFunc, 0, size - 7, size);
+          setFinder(base, isFunc, size - 7, 0, size);
+
+          for (let i = 8; i < size - 8; i++) {
+            const bit = i % 2 === 0 ? 1 : 0;
+            base[6][i] = bit; isFunc[6][i] = 1;
+            base[i][6] = bit; isFunc[i][6] = 1;
+          }
+
+          base[size - 8][8] = 1;
+          isFunc[size - 8][8] = 1;
+
+          const coords = spec.align;
+          for (let i = 0; i < coords.length; i++) {
+            for (let j = 0; j < coords.length; j++) {
+              const r = coords[i];
+              const c = coords[j];
+              if ((r <= 8 && c <= 8) || (r <= 8 && c >= size - 8) || (r >= size - 8 && c <= 8)) {
+                continue;
+              }
+              setAlignment(base, isFunc, r, c);
+            }
+          }
+
+          drawFormatBits(base, isFunc, size, 0);
+          drawVersionBits(base, isFunc, size, spec.v);
+
+          const bits = buildCodewords(bytes, spec);
+          let bitIdx = 0;
+          let dir = -1;
+          for (let col = size - 1; col >= 1; col -= 2) {
+            if (col === 6) col--;
+            for (let step = 0; step < size; step++) {
+              const r = dir === -1 ? (size - 1 - step) : step;
+              for (let dx = 0; dx < 2; dx++) {
+                const c = col - dx;
+                if (!isFunc[r][c]) {
+                  base[r][c] = bitIdx < bits.length ? bits[bitIdx++] : 0;
+                }
+              }
+            }
+            dir = -dir;
+          }
+
+          let bestMask = 0;
+          let bestScore = Infinity;
+          let bestMatrix = null;
+
+          for (let mask = 0; mask < 8; mask++) {
+            const cand = createMatrix(size);
+            const candFunc = createMatrix(size);
+            for (let r = 0; r < size; r++) {
+              candFunc[r].set(isFunc[r]);
+              for (let c = 0; c < size; c++) {
+                cand[r][c] = (!isFunc[r][c] && applyMaskCondition(mask, r, c)) ? (base[r][c] ^ 1) : base[r][c];
+              }
+            }
+            drawFormatBits(cand, candFunc, size, mask);
+            const s = penaltyScore(cand, size);
+            if (s < bestScore) {
+              bestScore = s;
+              bestMask = mask;
+              bestMatrix = cand;
+            }
+          }
+
+          return { size: size, modules: bestMatrix, mask: bestMask, version: spec.v };
+        }
+
+        function renderToCanvas(canvas, text) {
+          if (!canvas) return;
+          const qr = encode(text);
+          if (!qr) return;
+          const quiet = 4;
+          const totalModules = qr.size + quiet * 2;
+          const dpr = window.devicePixelRatio || 1;
+          const targetPx = Math.round(132 * dpr);
+          const modSize = Math.max(2, Math.floor(targetPx / totalModules));
+          const pxSize = totalModules * modSize;
+          canvas.width = pxSize;
+          canvas.height = pxSize;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pxSize, pxSize);
+          ctx.fillStyle = '#000000';
+          for (let r = 0; r < qr.size; r++) {
+            for (let c = 0; c < qr.size; c++) {
+              if (qr.modules[r][c] === 1) {
+                ctx.fillRect((c + quiet) * modSize, (r + quiet) * modSize, modSize, modSize);
+              }
+            }
+          }
+        }
+
+        return { renderToCanvas: renderToCanvas };
+      })();
+
+      function updateQrSection() {
+        const absoluteUrl = new URL(activeApkUrl, window.location.href).href;
+        const urlEl = document.getElementById('qr-url-display');
+        if (urlEl) {
+          urlEl.textContent = absoluteUrl;
+        }
+        QRCodeGen.renderToCanvas(document.getElementById('qr-canvas'), absoluteUrl);
+      }
+
       function applyReleaseData(data) {
         if (!data) return;
         currentVersion = (data.versionName || '1.0.0').replace(/^v/i, '');
@@ -694,6 +1249,7 @@
         if (data.releaseNotes) {
           document.getElementById('release-notes').textContent = data.releaseNotes;
         }
+        updateQrSection();
       }
 
       async function loadLatestRelease() {
@@ -767,6 +1323,7 @@
       }
 
       applyLanguage('bn');
+      updateQrSection();
       loadLatestRelease();
     })();
   </script>

@@ -21,6 +21,7 @@ class GitHubAppUpdaterTest {
         assertEquals("yeasinxyz/black-browser", GitHubUpdateParser.normalizeRepoSlug("https://github.com/yeasinxyz/black-browser"))
         assertEquals("yeasinxyz/black-browser", GitHubUpdateParser.normalizeRepoSlug("https://github.com/yeasinxyz/black-browser.git"))
         assertEquals("yeasinxyz/black-browser", GitHubUpdateParser.normalizeRepoSlug("github.com/yeasinxyz/black-browser/releases"))
+        assertEquals("iyeasin722/-black-browser", GitHubUpdateParser.normalizeRepoSlug("https://github.com/iyeasin722/-black-browser"))
         assertNull(GitHubUpdateParser.normalizeRepoSlug("invalid-repo-name"))
         assertNull(GitHubUpdateParser.normalizeRepoSlug(""))
     }

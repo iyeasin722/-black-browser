@@ -101,6 +101,7 @@ fun AddressBar(
     onOpenTabs: () -> Unit,
     onOpenMenu: () -> Unit,
     onClearSuggestions: () -> Unit,
+    onDismissFocus: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -144,7 +145,7 @@ fun AddressBar(
     val hasActivePage = currentUrl.isNotBlank() && !currentUrl.startsWith("blackbrowser://")
     val barAccent = if (isIncognito) IncognitoAccent else MaterialTheme.colorScheme.primary
     val borderColor by animateColorAsState(
-        targetValue = if (isFocused) barAccent else MaterialTheme.colorScheme.outlineVariant,
+        targetValue = if (isFocused) barAccent else MaterialTheme.colorScheme.surfaceVariant,
         label = "omnibox_border",
     )
 
@@ -290,6 +291,7 @@ fun AddressBar(
                                         )
                                     } else {
                                         onClearSuggestions()
+                                        onDismissFocus()
                                     }
                                 }
                             }

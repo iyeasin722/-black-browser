@@ -74,7 +74,7 @@ sealed interface UpdateCheckResult {
 }
 
 object GitHubUpdateDefaults {
-    const val DEFAULT_GITHUB_REPO = "yeasinxyz/black-browser"
+    const val DEFAULT_GITHUB_REPO = "iyeasin722/-black-browser"
     const val GITHUB_API_BASE = "https://api.github.com"
     const val RAW_GITHUB_BASE = "https://raw.githubusercontent.com"
 }

@@ -28,7 +28,7 @@ if [[ "$REMOTE_URL" =~ github\.com[:/]([^/]+/[^/.]+)(\.git)?$ ]]; then
   REPO_SLUG="${BASH_REMATCH[1]}"
 fi
 if [[ -z "$REPO_SLUG" ]]; then
-  REPO_SLUG="yeasinxyz/black-browser"
+  REPO_SLUG="iyeasin722/-black-browser"
   echo "Warning: No GitHub remote detected. Using default slug: $REPO_SLUG"
 fi
 
