@@ -659,11 +659,27 @@
         }
       });
 
+      function isUnverifiedReleaseDownloadUrl(url) {
+        return typeof url === 'string' && /\/releases\/latest\/download\//i.test(url);
+      }
+
+      async function urlExists(url) {
+        try {
+          const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+          return res.ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
       function applyReleaseData(data) {
         if (!data) return;
         currentVersion = (data.versionName || '1.0.0').replace(/^v/i, '');
         const fileName = data.apkFileName || ('BlackBrowser-v' + currentVersion + '.apk');
-        activeApkUrl = data.apkUrl || data.fallbackApkUrl || ('./APK_DOWNLOAD/app-debug.apk');
+        const candidateUrl = data.apkUrl || data.fallbackApkUrl || './APK_DOWNLOAD/BlackBrowser-v1.0.0.apk';
+        activeApkUrl = isUnverifiedReleaseDownloadUrl(candidateUrl)
+          ? (data.fallbackApkUrl || './APK_DOWNLOAD/BlackBrowser-v1.0.0.apk')
+          : candidateUrl;
 
         document.getElementById('version-pill').textContent = 'v' + currentVersion;
         document.getElementById('meta-version').textContent = currentVersion;
@@ -703,33 +719,51 @@
               assets.find(function (a) { return /\.apk$/i.test(a.name || '') && /release|universal/i.test(a.name || ''); }) ||
               assets.find(function (a) { return /\.apk$/i.test(a.name || ''); });
 
-            const tag = (rel.tag_name || '').replace(/^v/i, '');
-            applyReleaseData({
-              versionName: tag || (manifest && manifest.versionName) || '1.0.0',
-              apkFileName: (apkAsset && apkAsset.name) || (manifest && manifest.apkFileName),
-              apkUrl: (apkAsset && apkAsset.browser_download_url) || (manifest && (manifest.apkUrl || manifest.fallbackApkUrl)),
-              apkSizeBytes: (apkAsset && apkAsset.size) || (manifest && manifest.apkSizeBytes) || 0,
-              releasePageUrl: rel.html_url || (repoUrl + '/releases/latest'),
-              releaseNotes: (rel.body || '').trim() || (manifest && manifest.releaseNotes)
-            });
-            document.getElementById('sync-status').textContent = copy[currentLang].syncReady;
-            return;
-          }
-        } catch (_) {}
-
-        if (!manifest) {
-          try {
-            const rawRes = await fetch('https://raw.githubusercontent.com/' + repoSlug + '/main/update.json?ts=' + Date.now());
-            if (rawRes.ok) {
-              manifest = await rawRes.json();
-              applyReleaseData(manifest);
+            if (apkAsset && apkAsset.browser_download_url) {
+              const tag = (rel.tag_name || '').replace(/^v/i, '');
+              applyReleaseData({
+                versionName: tag || (manifest && manifest.versionName) || '1.0.0',
+                apkFileName: apkAsset.name,
+                apkUrl: apkAsset.browser_download_url,
+                apkSizeBytes: apkAsset.size || (manifest && manifest.apkSizeBytes) || 0,
+                releasePageUrl: rel.html_url || (repoUrl + '/releases'),
+                releaseNotes: (rel.body || '').trim() || (manifest && manifest.releaseNotes)
+              });
               document.getElementById('sync-status').textContent = copy[currentLang].syncReady;
               return;
             }
-          } catch (_) {}
+          }
+        } catch (_) {}
+
+        // Verify local APK_DOWNLOAD file exists on current host before falling back to GitHub raw
+        const localCandidate = (manifest && manifest.apkUrl && !/^https?:\/\//i.test(manifest.apkUrl))
+          ? ('./' + manifest.apkUrl.replace(/^\.?\//, ''))
+          : './APK_DOWNLOAD/BlackBrowser-v1.0.0.apk';
+
+        if (await urlExists(localCandidate)) {
+          applyReleaseData(Object.assign({}, manifest || {}, { apkUrl: localCandidate }));
+          document.getElementById('sync-status').textContent = copy[currentLang].syncReady;
+          return;
         }
 
-        document.getElementById('sync-status').textContent = manifest ? copy[currentLang].syncReady : copy[currentLang].syncFallback;
+        if (await urlExists('./APK_DOWNLOAD/app-debug.apk')) {
+          applyReleaseData(Object.assign({}, manifest || {}, {
+            apkUrl: './APK_DOWNLOAD/app-debug.apk',
+            apkFileName: 'app-debug.apk'
+          }));
+          document.getElementById('sync-status').textContent = copy[currentLang].syncReady;
+          return;
+        }
+
+        // Check GitHub raw APK if repo exists on GitHub
+        const rawFallback = 'https://raw.githubusercontent.com/' + repoSlug + '/main/APK_DOWNLOAD/app-debug.apk';
+        if (await urlExists(rawFallback)) {
+          applyReleaseData(Object.assign({}, manifest || {}, { apkUrl: rawFallback }));
+          document.getElementById('sync-status').textContent = copy[currentLang].syncReady;
+          return;
+        }
+
+        document.getElementById('sync-status').textContent = copy[currentLang].syncFallback;
       }
 
       applyLanguage('bn');

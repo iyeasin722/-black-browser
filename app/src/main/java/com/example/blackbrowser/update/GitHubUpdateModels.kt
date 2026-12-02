@@ -154,8 +154,8 @@ object GitHubUpdateParser {
             val notes = root.optString("releaseNotes").trim()
                 .ifBlank { root.optString("changelog").trim() }
                 .ifBlank { "New update $effectiveTag is ready to download." }
-            val primaryApkUrl = root.optString("apkUrl").trim().takeIf { it.isNotBlank() }
-            val fallbackApkUrl = root.optString("fallbackApkUrl").trim().takeIf { it.isNotBlank() }
+            val primaryApkUrl = resolveManifestApkUrl(repoSlug, root.optString("apkUrl").trim())
+            val fallbackApkUrl = resolveManifestApkUrl(repoSlug, root.optString("fallbackApkUrl").trim())
             val resolvedApkUrl = primaryApkUrl ?: fallbackApkUrl
             val apkFileName = root.optString("apkFileName").trim().ifBlank {
                 resolvedApkUrl?.substringAfterLast('/')?.substringBefore('?')?.ifBlank { null }
@@ -181,6 +181,15 @@ object GitHubUpdateParser {
                 source = UpdateSource.RAW_MANIFEST,
             )
         }.getOrNull()
+    }
+
+    private fun resolveManifestApkUrl(repoSlug: String, rawUrl: String): String? {
+        if (rawUrl.isBlank()) return null
+        if (rawUrl.startsWith("http://", ignoreCase = true) || rawUrl.startsWith("https://", ignoreCase = true)) {
+            return rawUrl
+        }
+        val cleanedPath = rawUrl.trimStart('.', '/')
+        return "${GitHubUpdateDefaults.RAW_GITHUB_BASE}/$repoSlug/main/$cleanedPath"
     }
 
     fun extractVersionName(raw: String): String {

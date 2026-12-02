@@ -77,12 +77,12 @@ manifest = {
     "tag": tag,
     "title": f"Black Browser {version_name}",
     "releaseNotes": notes,
-    "apkUrl": f"https://github.com/{repo_slug}/releases/latest/download/BlackBrowser-{tag}.apk",
-    "fallbackApkUrl": f"https://raw.githubusercontent.com/{repo_slug}/main/APK_DOWNLOAD/BlackBrowser-{tag}.apk",
+    "apkUrl": f"APK_DOWNLOAD/BlackBrowser-{tag}.apk",
+    "fallbackApkUrl": "APK_DOWNLOAD/app-debug.apk",
     "apkFileName": f"BlackBrowser-{tag}.apk",
     "apkSizeBytes": int(apk_size),
     "publishedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    "releasePageUrl": f"https://github.com/{repo_slug}/releases/latest",
+    "releasePageUrl": f"https://github.com/{repo_slug}/releases",
 }
 pathlib.Path("update.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 PY

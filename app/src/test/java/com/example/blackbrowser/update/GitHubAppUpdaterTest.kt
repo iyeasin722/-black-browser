@@ -94,6 +94,25 @@ class GitHubAppUpdaterTest {
     }
 
     @Test
+    fun `parseUpdateManifestJson resolves relative apkUrl against raw github main branch`() {
+        val manifest = """
+            {
+              "versionCode": 1,
+              "versionName": "1.0.0",
+              "tag": "v1.0.0",
+              "apkUrl": "APK_DOWNLOAD/BlackBrowser-v1.0.0.apk",
+              "apkFileName": "BlackBrowser-v1.0.0.apk"
+            }
+        """.trimIndent()
+
+        val parsed = GitHubUpdateParser.parseUpdateManifestJson("yeasinxyz/black-browser", manifest)
+        assertEquals(
+            "https://raw.githubusercontent.com/yeasinxyz/black-browser/main/APK_DOWNLOAD/BlackBrowser-v1.0.0.apk",
+            parsed?.apkDownloadUrl,
+        )
+    }
+
+    @Test
     fun `updater falls back to raw update json when github releases returns 404`() = runBlocking {
         val client = mockClient { url ->
             when {
