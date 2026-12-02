@@ -57,6 +57,7 @@ import com.example.blackbrowser.data.preferences.AddressBarPosition
 import com.example.blackbrowser.engine.api.SecurityStatus
 import com.example.blackbrowser.engine.api.SitePermissionType
 import com.example.blackbrowser.ui.components.AddressBar
+import com.example.blackbrowser.ui.components.AppUpdateDialog
 import com.example.blackbrowser.ui.components.BrowserBottomBar
 import com.example.blackbrowser.ui.components.BrowserMenuSheet
 import com.example.blackbrowser.ui.components.BrowserPromptDialogs
@@ -105,6 +106,7 @@ fun BrowserWorkspaceScreen(
     val migrationPreview by viewModel.migrationPreview.collectAsStateWithLifecycle()
     val activeEngineInfo by viewModel.activeEngineInfo.collectAsStateWithLifecycle()
     val networkUiState by viewModel.networkUiState.collectAsStateWithLifecycle()
+    val appUpdateState by viewModel.appUpdateState.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     var showTabSwitcher by remember { mutableStateOf(false) }
@@ -225,6 +227,7 @@ fun BrowserWorkspaceScreen(
             migrationPreview = migrationPreview,
             activeEngineInfo = activeEngineInfo,
             networkUiState = networkUiState,
+            appUpdateState = appUpdateState,
         )
         return
     }
@@ -550,5 +553,13 @@ fun BrowserWorkspaceScreen(
         onDismissPrompt = viewModel::dismissPrompt,
         onConfirmMigration = { preview -> viewModel.confirmEngineMigration(preview.destinationEngine) },
         onDismissMigration = viewModel::dismissMigrationPreview,
+    )
+
+    AppUpdateDialog(
+        updateState = appUpdateState,
+        onDownloadUpdate = viewModel::downloadAppUpdate,
+        onOpenDownloadsFolder = viewModel::openDownloadedAppUpdate,
+        onOpenGitHubRelease = viewModel::openAppUpdateReleasePage,
+        onDismiss = viewModel::dismissAppUpdatePrompt,
     )
 }

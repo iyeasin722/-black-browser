@@ -45,4 +45,8 @@
     <string name="cd_done">Done</string>
     <string name="cd_search_tabs">Search tabs</string>
     <string name="cd_cloud_sync">Cloud sync and account</string>
+    <string name="cd_app_update">App update available</string>
+    <string name="update_available_title">New App Update Available</string>
+    <string name="update_downloading_title">Downloading Update APK</string>
+    <string name="update_ready_title">Update APK Downloaded</string>
 </resources>

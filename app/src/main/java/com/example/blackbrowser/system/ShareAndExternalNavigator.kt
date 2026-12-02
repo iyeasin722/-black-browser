@@ -1,5 +1,6 @@
 package com.example.blackbrowser.system
 
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -68,6 +69,18 @@ object ShareAndExternalNavigator {
             } catch (_: ActivityNotFoundException) {
                 Result.failure(IllegalStateException("Unable to open Android Autofill settings."))
             }
+        }
+    }
+
+    fun openSystemDownloads(context: Context): Result<Unit> {
+        val intent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return try {
+            context.startActivity(intent)
+            Result.success(Unit)
+        } catch (_: ActivityNotFoundException) {
+            Result.failure(IllegalStateException("System Downloads viewer is unavailable on this device."))
         }
     }
 }

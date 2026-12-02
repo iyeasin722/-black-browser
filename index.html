@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06090E" />
+  <title>Black Browser — Download Android APK</title>
+  <meta name="description" content="Download the latest Black Browser Android APK directly. Fast, private Obsidian browser with Ad & Tracker Shield, Auto BDIX Fast Mode, and Cloud Sync." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06090e;
+      --surface: #0d131d;
+      --surface-2: #121b29;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-cyan: rgba(0, 229, 255, 0.34);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #00e5ff;
+      --cyan-dark: #00b8d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.10), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0b1929 0%, #062a38 100%);
+      border: 1px solid var(--border-cyan);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--cyan);
+      color: #031318;
+    }
+
+    .hero-card {
+      background: linear-gradient(165deg, rgba(16, 25, 39, 0.96), rgba(10, 15, 24, 0.98));
+      border: 1px solid var(--border-cyan);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 229, 255, 0.06) inset;
+      margin-bottom: 18px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pill-cyan {
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+    }
+
+    .pill-green {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.55rem, 4.5vw, 2.15rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .meta-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    .meta-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--cyan) 0%, #38bdf8 100%);
+      color: #031318;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0, 229, 255, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px rgba(0, 229, 255, 0.36);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-cyan);
+      background: rgba(0, 229, 255, 0.08);
+    }
+
+    .status-note {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .changelog-box {
+      background: rgba(6, 9, 14, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      white-space: pre-line;
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .step p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .feature-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .feature-box strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .feature-box span {
+      font-size: 0.79rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    @media (max-width: 520px) {
+      .meta-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+      .meta-strip .meta-item:last-child {
+        grid-column: span 2;
+      }
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#00E5FF" stroke-width="1.8" fill="rgba(0,229,255,0.10)"/>
+            <path d="M13 7L9 13H12.5L11 17L15 11H11.5L13 7Z" fill="#00E5FF"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">BLACK BROWSER</div>
+          <div class="brand-sub">Powered by Yeasin XYZ</div>
+        </div>
+      </div>
+
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button id="btn-bn" class="lang-btn active" type="button">বাংলা</button>
+        <button id="btn-en" class="lang-btn" type="button">EN</button>
+      </div>
+    </header>
+
+    <section class="hero-card">
+      <div class="pill-row">
+        <span id="version-pill" class="pill pill-cyan">v1.0.0</span>
+        <span class="pill pill-green">Android 7.0+ APK</span>
+      </div>
+
+      <h1 id="hero-title">Black Browser ডাউনলোড করুন</h1>
+      <p id="hero-desc" class="hero-desc">
+        ফাস্ট, প্রাইভেট ও আধুনিক ব্রাউজার — বিল্ট-ইন Ad Blocker, Auto BDIX Fast Mode, Cloud Sync এবং অটো APK আপডেটসহ।
+      </p>
+
+      <div class="meta-strip">
+        <div class="meta-item">
+          <div class="meta-label" data-i18n="labelVersion">Version</div>
+          <div id="meta-version" class="meta-value">1.0.0</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label" data-i18n="labelSize">APK Size</div>
+          <div id="meta-size" class="meta-value">Auto</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label" data-i18n="labelFile">Package</div>
+          <div id="meta-file" class="meta-value">BlackBrowser.apk</div>
+        </div>
+      </div>
+
+      <div class="cta-group">
+        <a id="download-btn" class="btn-primary" href="./APK_DOWNLOAD/app-debug.apk" download>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3V15M12 15L7 10M12 15L17 10M4 19H20" stroke="#031318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="download-btn-label">Download APK (v1.0.0)</span>
+        </a>
+
+        <div class="secondary-actions">
+          <a id="github-release-link" class="btn-secondary" href="https://github.com/yeasinxyz/black-browser/releases/latest" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="btnGithub">GitHub Releases</span>
+          </a>
+          <button id="copy-link-btn" class="btn-secondary" type="button">
+            <span id="copy-link-label">ডাউনলোড লিংক কপি</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="status-note">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="sync-status">GitHub রিলিজ থেকে সর্বশেষ APK যাচাই করা হয়েছে।</span>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title" data-i18n="changelogTitle">নতুন আপডেটে যা থাকছে</h2>
+      <div id="release-notes" class="changelog-box">Initial Obsidian Glass &amp; Electric Cyan release with Chrome-style tabbed browsing, Ad &amp; Tracker Shield, Auto BDIX Fast Mode, Google Cloud Sync, and GitHub Auto-Update support.</div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title" data-i18n="installTitle">ফোনে APK ইনস্টল করার নিয়ম</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h3 data-i18n="step1Title">APK ফাইল ডাউনলোড করুন</h3>
+            <p data-i18n="step1Desc">উপরের "Download APK" বাটনে ট্যাপ করে ফোনে ফাইলটি ডাউনলোড করুন।</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h3 data-i18n="step2Title">ডাউনলোড করা ফাইলটি ওপেন করুন</h3>
+            <p data-i18n="step2Desc">ব্রাউজারের Downloads অথবা ফোনের File Manager থেকে BlackBrowser APK ফাইলে ট্যাপ করুন।</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h3 data-i18n="step3Title">Allow দিয়ে Install করুন</h3>
+            <p data-i18n="step3Desc">Android যদি "Install unknown apps" পারমিশন চায়, তবে Allow দিয়ে Install চাপুন।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title" data-i18n="featuresTitle">মূল ফিচারসমূহ</h2>
+      <div class="features-grid">
+        <div class="feature-box">
+          <strong>Ad &amp; Tracker Shield</strong>
+          <span data-i18n="feat1">EasyList ফিল্টার দিয়ে বিরক্তিকর বিজ্ঞাপন ও ট্র্যাকার ব্লক করে।</span>
+        </div>
+        <div class="feature-box">
+          <strong>Auto BDIX Fast Mode</strong>
+          <span data-i18n="feat2">লোকাল BDIX ও দ্রুত ক্যাশিং দিয়ে হাই-স্পিড ব্রাউজিং।</span>
+        </div>
+        <div class="feature-box">
+          <strong>Google Cloud Sync</strong>
+          <span data-i18n="feat3">বুকমার্ক, হিস্টোরি, শর্টকাট ও সেটিংস ক্লাউডে সেভ থাকে।</span>
+        </div>
+        <div class="feature-box">
+          <strong>GitHub Auto-Update</strong>
+          <span data-i18n="feat4">GitHub-এ নতুন আপডেট দিলেই অ্যাপের ভেতরে নোটিফিকেশন দেখাবে।</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Black Browser &bull; Powered by Yeasin XYZ &bull; <a id="repo-footer-link" href="https://github.com/yeasinxyz/black-browser" target="_blank" rel="noopener noreferrer">GitHub Repository</a></p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // Optional override: set ?repo=username/reponame in URL or update DEFAULT_REPO below
+      const DEFAULT_REPO = 'yeasinxyz/black-browser';
+
+      function detectRepoSlug() {
+        const params = new URLSearchParams(window.location.search);
+        const queryRepo = (params.get('repo') || '').trim();
+        if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(queryRepo)) {
+          return queryRepo;
+        }
+        const host = window.location.hostname || '';
+        const pathParts = (window.location.pathname || '/').split('/').filter(Boolean);
+        if (host.endsWith('.github.io') && pathParts.length >= 1) {
+          const owner = host.replace('.github.io', '');
+          const repo = pathParts[0];
+          if (owner && repo) return owner + '/' + repo;
+        }
+        return DEFAULT_REPO;
+      }
+
+      const repoSlug = detectRepoSlug();
+      const repoUrl = 'https://github.com/' + repoSlug;
+      document.getElementById('repo-footer-link').href = repoUrl;
+
+      const copy = {
+        bn: {
+          heroTitle: 'Black Browser ডাউনলোড করুন',
+          heroDesc: 'ফাস্ট, প্রাইভেট ও আধুনিক ব্রাউজার — বিল্ট-ইন Ad Blocker, Auto BDIX Fast Mode, Cloud Sync এবং অটো APK আপডেটসহ।',
+          labelVersion: 'ভার্সন',
+          labelSize: 'সাইজ',
+          labelFile: 'প্যাকেজ',
+          btnGithub: 'GitHub রিলিজ পেজ',
+          copyDefault: 'ডাউনলোড লিংক কপি',
+          copyDone: 'লিংক কপি হয়েছে!',
+          changelogTitle: 'নতুন আপডেটে যা থাকছে',
+          installTitle: 'ফোনে APK ইনস্টল করার নিয়ম',
+          step1Title: 'APK ফাইল ডাউনলোড করুন',
+          step1Desc: 'উপরের "Download APK" বাটনে ট্যাপ করে ফোনে ফাইলটি ডাউনলোড করুন।',
+          step2Title: 'ডাউনলোড করা ফাইলটি ওপেন করুন',
+          step2Desc: 'ব্রাউজারের Downloads অথবা ফোনের File Manager থেকে BlackBrowser APK ফাইলে ট্যাপ করুন।',
+          step3Title: 'Allow দিয়ে Install করুন',
+          step3Desc: 'Android যদি "Install unknown apps" পারমিশন চায়, তবে Allow দিয়ে Install চাপুন।',
+          featuresTitle: 'মূল ফিচারসমূহ',
+          feat1: 'EasyList ফিল্টার দিয়ে বিরক্তিকর বিজ্ঞাপন ও ট্র্যাকার ব্লক করে।',
+          feat2: 'লোকাল BDIX ও দ্রুত ক্যাশিং দিয়ে হাই-স্পিড ব্রাউজিং।',
+          feat3: 'বুকমার্ক, হিস্টোরি, শর্টকাট ও সেটিংস ক্লাউডে সেভ থাকে।',
+          feat4: 'GitHub-এ নতুন আপডেট দিলেই অ্যাপের ভেতরে নোটিফিকেশন দেখাবে।',
+          syncChecking: 'GitHub থেকে সর্বশেষ APK ভার্সন চেক করা হচ্ছে...',
+          syncReady: 'সরাসরি APK ডাউনলোডের জন্য প্রস্তুত।',
+          syncFallback: 'ডাইরেক্ট APK ফাইল ব্যবহার করা হচ্ছে।',
+        },
+        en: {
+          heroTitle: 'Download Black Browser',
+          heroDesc: 'Fast, private Obsidian Android browser with built-in Ad & Tracker Shield, Auto BDIX Fast Mode, Cloud Sync, and automatic GitHub APK updates.',
+          labelVersion: 'Version',
+          labelSize: 'APK Size',
+          labelFile: 'Package',
+          btnGithub: 'GitHub Releases',
+          copyDefault: 'Copy APK Link',
+          copyDone: 'Link Copied!',
+          changelogTitle: "What's New in This Release",
+          installTitle: 'How to Install APK on Android',
+          step1Title: 'Download the APK File',
+          step1Desc: 'Tap the "Download APK" button above to download the installer to your phone.',
+          step2Title: 'Open the Downloaded File',
+          step2Desc: 'Tap the completed BlackBrowser APK notification or open it from your Downloads folder.',
+          step3Title: 'Allow & Install',
+          step3Desc: 'If Android asks to allow "Install unknown apps" for your browser, enable it and tap Install.',
+          featuresTitle: 'Key Highlights',
+          feat1: 'Blocks third-party ads and trackers locally using EasyList host rules.',
+          feat2: 'Smart connection caching and BDIX optimization for high-speed browsing.',
+          feat3: 'Keep bookmarks, history, shortcuts, and preferences synced with your account.',
+          feat4: 'Automatically alerts users in-app whenever you push a new APK release to GitHub.',
+          syncChecking: 'Checking GitHub for the latest APK release...',
+          syncReady: 'Verified direct APK download ready.',
+          syncFallback: 'Using direct repository APK download.',
+        }
+      };
+
+      let currentLang = 'bn';
+      let currentVersion = '1.0.0';
+      let activeApkUrl = './APK_DOWNLOAD/app-debug.apk';
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return 'Auto';
+        if (bytes < 1024) return bytes + ' B';
+        const kb = bytes / 1024;
+        if (kb < 1024) return kb.toFixed(1) + ' KB';
+        return (kb / 1024).toFixed(2) + ' MB';
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const t = copy[lang];
+        document.documentElement.lang = lang;
+        document.getElementById('btn-bn').classList.toggle('active', lang === 'bn');
+        document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+        document.getElementById('hero-title').textContent = t.heroTitle;
+        document.getElementById('hero-desc').textContent = t.heroDesc;
+        document.getElementById('download-btn-label').textContent = 'Download APK (v' + currentVersion + ')';
+        document.getElementById('copy-link-label').textContent = t.copyDefault;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (t[key]) el.textContent = t[key];
+        });
+      }
+
+      document.getElementById('btn-bn').addEventListener('click', function () { applyLanguage('bn'); });
+      document.getElementById('btn-en').addEventListener('click', function () { applyLanguage('en'); });
+
+      document.getElementById('copy-link-btn').addEventListener('click', function () {
+        const absoluteUrl = new URL(activeApkUrl, window.location.href).href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(absoluteUrl).then(function () {
+            document.getElementById('copy-link-label').textContent = copy[currentLang].copyDone;
+            setTimeout(function () {
+              document.getElementById('copy-link-label').textContent = copy[currentLang].copyDefault;
+            }, 2200);
+          });
+        }
+      });
+
+      function applyReleaseData(data) {
+        if (!data) return;
+        currentVersion = (data.versionName || '1.0.0').replace(/^v/i, '');
+        const fileName = data.apkFileName || ('BlackBrowser-v' + currentVersion + '.apk');
+        activeApkUrl = data.apkUrl || data.fallbackApkUrl || ('./APK_DOWNLOAD/app-debug.apk');
+
+        document.getElementById('version-pill').textContent = 'v' + currentVersion;
+        document.getElementById('meta-version').textContent = currentVersion;
+        document.getElementById('meta-size').textContent = formatBytes(data.apkSizeBytes);
+        document.getElementById('meta-file').textContent = fileName;
+        document.getElementById('download-btn').href = activeApkUrl;
+        document.getElementById('download-btn').setAttribute('download', fileName);
+        document.getElementById('download-btn-label').textContent = 'Download APK (v' + currentVersion + ')';
+        if (data.releasePageUrl) {
+          document.getElementById('github-release-link').href = data.releasePageUrl;
+        }
+        if (data.releaseNotes) {
+          document.getElementById('release-notes').textContent = data.releaseNotes;
+        }
+      }
+
+      async function loadLatestRelease() {
+        document.getElementById('sync-status').textContent = copy[currentLang].syncChecking;
+        let manifest = null;
+
+        try {
+          const localRes = await fetch('./update.json?ts=' + Date.now(), { cache: 'no-store' });
+          if (localRes.ok) {
+            manifest = await localRes.json();
+            applyReleaseData(manifest);
+          }
+        } catch (_) {}
+
+        try {
+          const apiRes = await fetch('https://api.github.com/repos/' + repoSlug + '/releases/latest', {
+            headers: { Accept: 'application/vnd.github+json' }
+          });
+          if (apiRes.ok) {
+            const rel = await apiRes.json();
+            const assets = Array.isArray(rel.assets) ? rel.assets : [];
+            const apkAsset =
+              assets.find(function (a) { return /\.apk$/i.test(a.name || '') && /release|universal/i.test(a.name || ''); }) ||
+              assets.find(function (a) { return /\.apk$/i.test(a.name || ''); });
+
+            const tag = (rel.tag_name || '').replace(/^v/i, '');
+            applyReleaseData({
+              versionName: tag || (manifest && manifest.versionName) || '1.0.0',
+              apkFileName: (apkAsset && apkAsset.name) || (manifest && manifest.apkFileName),
+              apkUrl: (apkAsset && apkAsset.browser_download_url) || (manifest && (manifest.apkUrl || manifest.fallbackApkUrl)),
+              apkSizeBytes: (apkAsset && apkAsset.size) || (manifest && manifest.apkSizeBytes) || 0,
+              releasePageUrl: rel.html_url || (repoUrl + '/releases/latest'),
+              releaseNotes: (rel.body || '').trim() || (manifest && manifest.releaseNotes)
+            });
+            document.getElementById('sync-status').textContent = copy[currentLang].syncReady;
+            return;
+          }
+        } catch (_) {}
+
+        if (!manifest) {
+          try {
+            const rawRes = await fetch('https://raw.githubusercontent.com/' + repoSlug + '/main/update.json?ts=' + Date.now());
+            if (rawRes.ok) {
+              manifest = await rawRes.json();
+              applyReleaseData(manifest);
+              document.getElementById('sync-status').textContent = copy[currentLang].syncReady;
+              return;
+            }
+          } catch (_) {}
+        }
+
+        document.getElementById('sync-status').textContent = manifest ? copy[currentLang].syncReady : copy[currentLang].syncFallback;
+      }
+
+      applyLanguage('bn');
+      loadLatestRelease();
+    })();
+  </script>
+</body>
+</html>

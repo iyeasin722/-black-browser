@@ -12,9 +12,11 @@ import com.example.blackbrowser.network.BlackNetworkUiState
 import com.example.blackbrowser.security.SitePermissionEntry
 import com.example.blackbrowser.security.SystemAutofillStatus
 import com.example.blackbrowser.security.adblock.AdBlockStats
+import com.example.blackbrowser.ui.components.AppUpdateDialog
 import com.example.blackbrowser.ui.components.BrowserPromptDialogs
 import com.example.blackbrowser.ui.viewmodel.BrowserDestination
 import com.example.blackbrowser.ui.viewmodel.BrowserViewModel
+import com.example.blackbrowser.update.AppUpdateUiState
 
 @Composable
 internal fun BrowserSubDestinationHost(
@@ -32,6 +34,7 @@ internal fun BrowserSubDestinationHost(
     migrationPreview: MigrationPreview?,
     activeEngineInfo: Pair<String, String>,
     networkUiState: BlackNetworkUiState,
+    appUpdateState: AppUpdateUiState,
 ) {
     when (destination) {
         BrowserDestination.BOOKMARKS -> {
@@ -104,6 +107,7 @@ internal fun BrowserSubDestinationHost(
                 adBlockStats = adBlockStats,
                 autofillStatus = autofillStatus,
                 networkUiState = networkUiState,
+                appUpdateState = appUpdateState,
                 savedSitePermissions = savedSitePermissions,
                 onSearchEngineChange = viewModel::setSearchEngine,
                 onHomepageChange = viewModel::setHomepageUrl,
@@ -125,6 +129,9 @@ internal fun BrowserSubDestinationHost(
                 onToggleFastMode = viewModel::toggleFastMode,
                 onOpenNetworkDashboard = { viewModel.navigateDestination(BrowserDestination.NETWORK) },
                 onOpenCloudSync = { viewModel.navigateDestination(BrowserDestination.CLOUD_SYNC) },
+                onAutoCheckUpdatesChange = viewModel::setAutoCheckUpdates,
+                onGithubRepoChange = viewModel::setGithubUpdateRepo,
+                onCheckForUpdatesClick = viewModel::reopenAppUpdatePromptOrCheck,
                 onClearBrowsingData = viewModel::clearBrowsingData,
                 onRevokeSitePermission = viewModel::revokeSitePermission,
                 onClearAllSitePermissions = viewModel::clearAllSitePermissions,
@@ -142,6 +149,13 @@ internal fun BrowserSubDestinationHost(
                 onDismissPrompt = {},
                 onConfirmMigration = { preview -> viewModel.confirmEngineMigration(preview.destinationEngine) },
                 onDismissMigration = viewModel::dismissMigrationPreview,
+            )
+            AppUpdateDialog(
+                updateState = appUpdateState,
+                onDownloadUpdate = viewModel::downloadAppUpdate,
+                onOpenDownloadsFolder = viewModel::openDownloadedAppUpdate,
+                onOpenGitHubRelease = viewModel::openAppUpdateReleasePage,
+                onDismiss = viewModel::dismissAppUpdatePrompt,
             )
         }
         BrowserDestination.BROWSER -> Unit

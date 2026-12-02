@@ -62,6 +62,9 @@ import com.example.blackbrowser.cloud.CloudTab
 import com.example.blackbrowser.system.BrowserDownloadManager
 import com.example.blackbrowser.system.DownloadStartResult
 import com.example.blackbrowser.system.ShareAndExternalNavigator
+import com.example.blackbrowser.update.AppUpdateUiState
+import com.example.blackbrowser.update.GitHubUpdateController
+import com.example.blackbrowser.update.GitHubUpdateParser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -305,6 +308,19 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val savedSitePermissions: StateFlow<List<SitePermissionEntry>> = sitePermissionManager.savedPermissions
     val networkUiState: StateFlow<BlackNetworkUiState> = bdixController.uiState
 
+    private val githubUpdateController = GitHubUpdateController(
+        appContext = appContext,
+        scope = viewModelScope,
+        preferencesFlow = preferences,
+        downloadsFlow = downloads,
+        downloadManager = downloadManager,
+        onSaveDismissedTag = { tag -> preferencesRepo.setDismissedUpdateTag(tag) },
+        onRequestNotificationPermission = { _notificationPermissionRequests.tryEmit(Unit) },
+        onEmitToast = ::emitToast,
+        onNavigateDownloadsFallback = { _currentDestination.value = BrowserDestination.DOWNLOADS },
+    )
+    val appUpdateState: StateFlow<AppUpdateUiState> = githubUpdateController.uiState
+
     init {
         val selection = engineFactory.selectAndInitialize(EngineType.WEBVIEW)
         activeEngine = selection.activeEngine
@@ -313,6 +329,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
         downloadManager.startWatchingActiveDownloads()
         bdixController.start()
+        githubUpdateController.start()
 
         viewModelScope.launch {
             val prefs = preferencesRepo.preferencesFlow.first()
@@ -1073,6 +1090,30 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     fun setDefaultDownloadFolder(folder: String) = updateSimplePref { preferencesRepo.setDefaultDownloadFolder(folder) }
     fun setPreferredLanguage(lang: String) = updateSimplePref { preferencesRepo.setPreferredLanguage(lang) }
     fun setClearIncognitoOnExit(enabled: Boolean) = updateSimplePref { preferencesRepo.setClearIncognitoOnExit(enabled) }
+
+    fun setAutoCheckUpdates(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepo.setAutoCheckUpdates(enabled) }
+    }
+
+    fun setGithubUpdateRepo(rawInput: String) {
+        val normalized = GitHubUpdateParser.normalizeRepoSlug(rawInput)
+        if (normalized == null) {
+            emitToast("Enter a valid GitHub repo (e.g. username/repo or GitHub URL)")
+            return
+        }
+        viewModelScope.launch {
+            preferencesRepo.setGithubUpdateRepo(normalized)
+            preferencesRepo.setDismissedUpdateTag("")
+            emitToast("Update source set to $normalized")
+        }
+    }
+
+    fun checkForAppUpdates(manual: Boolean = true) = githubUpdateController.checkForUpdates(manual = manual)
+    fun downloadAppUpdate() = githubUpdateController.downloadUpdate()
+    fun openDownloadedAppUpdate() = githubUpdateController.openDownloadedUpdate()
+    fun openAppUpdateReleasePage() = githubUpdateController.openReleasePage()
+    fun dismissAppUpdatePrompt(skipThisVersion: Boolean) = githubUpdateController.dismissPrompt(skipThisVersion)
+    fun reopenAppUpdatePromptOrCheck() = githubUpdateController.reopenPromptOrCheck()
 
     fun setJavaScriptEnabled(enabled: Boolean) = updateEnginePref { preferencesRepo.setJavaScriptEnabled(enabled) }
     fun setCookiesEnabled(enabled: Boolean) = updateEnginePref { preferencesRepo.setCookiesEnabled(enabled) }

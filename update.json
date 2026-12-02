@@ -1,0 +1,12 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "tag": "v1.0.0",
+  "title": "Black Browser 1.0.0",
+  "releaseNotes": "Initial Obsidian Glass & Electric Cyan release with Chrome-style tabbed browsing, Ad & Tracker Shield, Auto BDIX Fast Mode, Google Cloud Sync, and GitHub Auto-Update support.",
+  "apkUrl": "https://github.com/yeasinxyz/black-browser/releases/latest/download/BlackBrowser-v1.0.0.apk",
+  "fallbackApkUrl": "https://raw.githubusercontent.com/yeasinxyz/black-browser/main/APK_DOWNLOAD/app-debug.apk",
+  "apkFileName": "BlackBrowser-v1.0.0.apk",
+  "apkSizeBytes": 0,
+  "releasePageUrl": "https://github.com/yeasinxyz/black-browser/releases/latest"
+}

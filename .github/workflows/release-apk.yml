@@ -1,0 +1,100 @@
+name: Build & Publish Black Browser APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Version tag to publish (e.g. v1.0.1)'
+        required: false
+        default: ''
+      release_notes:
+        description: 'Changelog / Release notes for users'
+        required: false
+        default: 'Performance improvements, bug fixes, and stability updates.'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode Debug Keystore
+        run: |
+          if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Resolve Version Tag & Notes
+        id: meta
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]] && [[ -n "${{ inputs.version_tag }}" ]]; then
+            TAG="${{ inputs.version_tag }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            VERSION_NAME=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+            TAG="v${VERSION_NAME}"
+          fi
+          CLEAN_VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${CLEAN_VERSION}" >> "$GITHUB_OUTPUT"
+          NOTES="${{ inputs.release_notes }}"
+          if [[ -z "$NOTES" ]]; then
+            NOTES="Black Browser ${TAG} APK Release"
+          fi
+          echo "notes=${NOTES}" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        id: build
+        run: |
+          chmod +x gradlew || true
+          BUILD_CMD="gradle"
+          if [ -f ./gradlew ]; then
+            BUILD_CMD="./gradlew"
+          fi
+          if [ -n "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > my-upload-key.jks
+            export KEYSTORE_PATH="${PWD}/my-upload-key.jks"
+            export STORE_PASSWORD="${{ secrets.STORE_PASSWORD }}"
+            export KEY_PASSWORD="${{ secrets.KEY_PASSWORD }}"
+            $BUILD_CMD assembleRelease --no-daemon
+            APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          else
+            $BUILD_CMD assembleDebug --no-daemon
+            APK_SRC=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          fi
+          TARGET_APK="BlackBrowser-${{ steps.meta.outputs.tag }}.apk"
+          cp "$APK_SRC" "$TARGET_APK"
+          mkdir -p APK_DOWNLOAD
+          cp "$APK_SRC" "APK_DOWNLOAD/app-debug.apk"
+          echo "apk_file=${TARGET_APK}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Black Browser ${{ steps.meta.outputs.tag }}"
+          body: ${{ steps.meta.outputs.notes }}
+          files: |
+            ${{ steps.build.outputs.apk_file }}
+            APK_DOWNLOAD/app-debug.apk
+          draft: false
+          prerelease: false

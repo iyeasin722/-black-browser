@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.blackbrowser.data.preferences.AddressBarPosition
 import com.example.blackbrowser.data.preferences.AppThemeMode
@@ -58,6 +60,8 @@ import com.example.blackbrowser.network.BlackNetworkUiState
 import com.example.blackbrowser.security.SitePermissionEntry
 import com.example.blackbrowser.security.SystemAutofillStatus
 import com.example.blackbrowser.security.adblock.AdBlockStats
+import com.example.blackbrowser.update.AppUpdateUiState
+import com.example.blackbrowser.update.GitHubUpdateDefaults
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,6 +73,7 @@ fun SettingsScreen(
     adBlockStats: AdBlockStats,
     autofillStatus: SystemAutofillStatus,
     networkUiState: BlackNetworkUiState,
+    appUpdateState: AppUpdateUiState,
     savedSitePermissions: List<SitePermissionEntry>,
     onSearchEngineChange: (SearchEngine) -> Unit,
     onHomepageChange: (String) -> Unit,
@@ -90,6 +95,9 @@ fun SettingsScreen(
     onToggleFastMode: (Boolean) -> Unit,
     onOpenNetworkDashboard: () -> Unit,
     onOpenCloudSync: () -> Unit,
+    onAutoCheckUpdatesChange: (Boolean) -> Unit,
+    onGithubRepoChange: (String) -> Unit,
+    onCheckForUpdatesClick: () -> Unit,
     onClearBrowsingData: (history: Boolean, cache: Boolean, cookies: Boolean, storage: Boolean, closedTabs: Boolean) -> Unit,
     onRevokeSitePermission: (origin: String, type: SitePermissionType) -> Unit,
     onClearAllSitePermissions: () -> Unit,
@@ -112,6 +120,7 @@ fun SettingsScreen(
     var showSitePermissionsDialog by remember { mutableStateOf(false) }
     var showLicensesDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
+    var showGithubRepoDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -366,10 +375,50 @@ fun SettingsScreen(
                 }
 
                 item {
+                    val updateStatusSubtitle = when (appUpdateState) {
+                        is AppUpdateUiState.Checking -> "Checking GitHub for new APK releases..."
+                        is AppUpdateUiState.Available -> "Update v${appUpdateState.release.versionName} available — tap to download"
+                        is AppUpdateUiState.Downloading -> {
+                            val pct = appUpdateState.progressPercent?.let { " ($it%)" }.orEmpty()
+                            "Downloading ${appUpdateState.fileName}$pct"
+                        }
+                        is AppUpdateUiState.ReadyToInstall -> "APK ready: ${appUpdateState.fileName} — tap to open Downloads"
+                        is AppUpdateUiState.UpToDate -> "Up to date (v${BuildConfig.VERSION_NAME}) — tap to re-check"
+                        is AppUpdateUiState.Error -> "${appUpdateState.message} — tap to retry"
+                        AppUpdateUiState.Idle -> "Installed v${BuildConfig.VERSION_NAME} • Tap to check GitHub"
+                    }
+                    SettingsSectionCard(title = "App Updates (GitHub)") {
+                        SettingsSwitchRow(
+                            title = "Auto-Check GitHub Updates",
+                            subtitle = "Automatically notify users when a newer APK release is pushed to GitHub",
+                            checked = preferences.autoCheckUpdates,
+                            onCheckedChange = onAutoCheckUpdatesChange,
+                            testTag = "settings_auto_update_switch",
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        SettingsClickableRow(
+                            title = "GitHub Update Repository",
+                            subtitle = preferences.githubUpdateRepo.ifBlank { GitHubUpdateDefaults.DEFAULT_GITHUB_REPO },
+                            icon = Icons.Default.Code,
+                            onClick = { showGithubRepoDialog = true },
+                            testTag = "settings_github_repo_row",
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        SettingsClickableRow(
+                            title = "Check for App Updates",
+                            subtitle = updateStatusSubtitle,
+                            icon = Icons.Default.SystemUpdate,
+                            onClick = onCheckForUpdatesClick,
+                            testTag = "settings_check_updates_row",
+                        )
+                    }
+                }
+
+                item {
                     SettingsSectionCard(title = "About") {
                         SettingsClickableRow(
                             title = "BLACK BROWSER",
-                            subtitle = "Version 1.0.0 • Powered by Yeasin XYZ",
+                            subtitle = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • Powered by Yeasin XYZ",
                             icon = Icons.Default.Shield,
                             onClick = {},
                         )
@@ -580,6 +629,48 @@ fun SettingsScreen(
             },
             confirmButton = {
                 Button(onClick = { showLicensesDialog = false }) { Text("Close") }
+            },
+        )
+    }
+
+    if (showGithubRepoDialog) {
+        var repoInput by remember {
+            mutableStateOf(preferences.githubUpdateRepo.ifBlank { GitHubUpdateDefaults.DEFAULT_GITHUB_REPO })
+        }
+        AlertDialog(
+            onDismissRequest = { showGithubRepoDialog = false },
+            title = { Text("GitHub Update Repository") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Enter your GitHub repository (owner/repo or full GitHub URL) where APK releases or update.json are published.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = repoInput,
+                        onValueChange = { repoInput = it },
+                        label = { Text("owner/repo or GitHub URL") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TextButton(onClick = { repoInput = GitHubUpdateDefaults.DEFAULT_GITHUB_REPO }) {
+                        Text("Reset to Default")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onGithubRepoChange(repoInput)
+                        showGithubRepoDialog = false
+                    },
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showGithubRepoDialog = false }) { Text("Cancel") }
             },
         )
     }

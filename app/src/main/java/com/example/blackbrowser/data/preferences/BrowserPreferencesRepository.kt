@@ -16,6 +16,7 @@ import com.example.blackbrowser.network.BdixDestinationConfig
 import com.example.blackbrowser.network.DefaultBdixDestinations
 import com.example.blackbrowser.network.IspCompatibilityHint
 import com.example.blackbrowser.network.NetworkMode
+import com.example.blackbrowser.update.GitHubUpdateDefaults
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -74,6 +75,9 @@ data class BrowserPreferences(
     val ispCompatibilityHint: IspCompatibilityHint = IspCompatibilityHint.UNKNOWN,
     val bdixDestinations: List<BdixDestinationConfig> = DefaultBdixDestinations.presets,
     val lastDiagnosticEpochMs: Long = 0L,
+    val githubUpdateRepo: String = GitHubUpdateDefaults.DEFAULT_GITHUB_REPO,
+    val autoCheckUpdates: Boolean = true,
+    val dismissedUpdateTag: String = "",
 ) {
     companion object {
         const val INTERNAL_HOMEPAGE_URI = "blackbrowser://home"
@@ -135,6 +139,9 @@ class BrowserPreferencesRepository(private val context: Context) {
         val ISP_COMPATIBILITY_HINT = stringPreferencesKey("isp_compatibility_hint")
         val BDIX_DESTINATIONS_JSON = stringPreferencesKey("bdix_destinations_json")
         val LAST_DIAGNOSTIC_EPOCH_MS = androidx.datastore.preferences.core.longPreferencesKey("last_diagnostic_epoch_ms")
+        val GITHUB_UPDATE_REPO = stringPreferencesKey("github_update_repo")
+        val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
+        val DISMISSED_UPDATE_TAG = stringPreferencesKey("dismissed_update_tag")
     }
 
     val preferencesFlow: Flow<BrowserPreferences> = context.browserDataStore.data
@@ -177,6 +184,9 @@ class BrowserPreferencesRepository(private val context: Context) {
                 } ?: IspCompatibilityHint.UNKNOWN,
                 bdixDestinations = decodeDestinations(prefs[Keys.BDIX_DESTINATIONS_JSON]),
                 lastDiagnosticEpochMs = prefs[Keys.LAST_DIAGNOSTIC_EPOCH_MS] ?: 0L,
+                githubUpdateRepo = prefs[Keys.GITHUB_UPDATE_REPO] ?: GitHubUpdateDefaults.DEFAULT_GITHUB_REPO,
+                autoCheckUpdates = prefs[Keys.AUTO_CHECK_UPDATES] ?: true,
+                dismissedUpdateTag = prefs[Keys.DISMISSED_UPDATE_TAG] ?: "",
             )
         }
 
@@ -222,6 +232,18 @@ class BrowserPreferencesRepository(private val context: Context) {
 
     suspend fun setLastDiagnosticEpochMs(timestampMs: Long) = edit {
         it[Keys.LAST_DIAGNOSTIC_EPOCH_MS] = timestampMs
+    }
+
+    suspend fun setGithubUpdateRepo(repo: String) = edit {
+        it[Keys.GITHUB_UPDATE_REPO] = repo.trim()
+    }
+
+    suspend fun setAutoCheckUpdates(enabled: Boolean) = edit {
+        it[Keys.AUTO_CHECK_UPDATES] = enabled
+    }
+
+    suspend fun setDismissedUpdateTag(tag: String) = edit {
+        it[Keys.DISMISSED_UPDATE_TAG] = tag.trim()
     }
 
     suspend fun applyCloudSettings(settings: CloudBrowserSettings) = edit {
